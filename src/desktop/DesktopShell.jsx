@@ -69,7 +69,7 @@ export default function DesktopShell({sections}) {
         <ScrollAreaContext.Provider value={areaRef}>
             <StorefrontScopeContext.Provider value={scope}>
                 <MaintenanceContext.Provider value={sections}>
-                    <div className={style.shell}>
+                    <div className={style.shell} style={/^\/(articles|faq|news)(\/|$)/.test(pathname) ? {'--d-max': '1480px', '--d-search-max': '500px'} : undefined}>
                         <div
                             className={isSearchOpen ? `${style.scrim} ${style.scrimOn}` : style.scrim}
                             aria-hidden="true"

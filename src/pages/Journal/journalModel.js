@@ -2,6 +2,7 @@ export const CATEGORIES = [{id: '', title: 'Всё'}, {id: 'article', title: 'С
 export const TAG_LABELS = {ps: 'PlayStation', xbox: 'Xbox', general: 'Общее', игры: 'Игры', подписки: 'Подписки', steam: 'Steam'};
 export const categoryTitle = (section) => CATEGORIES.find((item) => item.id === section)?.title || 'Статьи';
 export const tagsOf = (page) => [...new Set([page.tag, ...(page.tags || [])].filter(Boolean))];
+export const tagRoute = (tag) => `/articles?q=${encodeURIComponent(`#${TAG_LABELS[tag] || tag}`)}`;
 export const articleRoute = (page) => `${({guide: '/faq', news: '/news', article: '/articles'})[page.section] || '/articles'}/${encodeURIComponent(page.slug)}`;
 export const readingTime = (blocks) => Math.max(1, Math.ceil((blocks || []).map((block) => block.text || '').join(' ').split(/\s+/).filter(Boolean).length / 180));
 export const shortDate = (value) => {

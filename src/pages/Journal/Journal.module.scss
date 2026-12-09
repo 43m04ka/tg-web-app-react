@@ -116,3 +116,49 @@
 }
 @media (max-width: 360px) { .categories a { padding: 8px 7px; small { display: none; } } .heading h1 { font-size: 28px; } .feedHead { align-items: flex-start; flex-direction: column; } .loginPrompt { align-items: flex-start; flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .skeletons > div { animation: none; } .card, .cardCover img { transition: none; } }
+
+.visuallyHidden, .fileInput { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.feedDescription { color: var(--text-muted); font-size: 13px; margin: 0 0 22px; }
+.layout { grid-template-columns: 168px minmax(0, 1fr) 250px; gap: 25px; }
+.categories { flex-direction: column; flex-wrap: nowrap; position: sticky; top: 24px; gap: 7px; padding-top: 2px; a { padding: 12px 14px; justify-content: space-between; font-size: 13px; small { background: var(--surface-2); min-width: 22px; padding: 1px 5px; border-radius: 6px; text-align: center; } } }
+.search { width: 100%; padding: 10px 12px 10px 16px; box-sizing: border-box; margin-bottom: 23px; input { font-size: 14px; } button { width: 32px; height: 32px; } }
+.cards { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.card { border-radius: 16px; h2 { font-size: 25px; line-height: 1.28; } }
+.cardBody { padding: 24px; gap: 14px; > p { font-size: 14px; -webkit-line-clamp: 4; } }
+.cardMeta { align-items: center; gap: 12px; font-size: 12px; }
+.cardCover { aspect-ratio: 1.9; border-radius: 11px; margin-top: 1px; }
+.cardBottom { border-top: 1px solid var(--border-subtle); padding-top: 13px; margin-top: 0; }
+.cardTags a { font-size: 12px; }
+.articleTags { padding-top: 21px; margin-top: 26px; border-top: 1px solid var(--border-subtle); }
+.discussion { margin-top: 25px; padding-top: 23px; }
+.discussionHead { margin-bottom: 15px; }
+.comments { margin-top: 14px; }
+.comment { padding: 14px 16px 10px; margin: 9px 0; border: 1px solid var(--border); border-radius: 13px; background: linear-gradient(140deg, var(--surface-2), var(--surface-1)); box-shadow: inset 0 1px 0 #ffffff04, 0 5px 16px #00000012; .composer { margin: 12px 0; } }
+.commentHeader { gap: 8px; strong { font-size: 13px; } }
+.commentText { margin: 8px 0 5px; line-height: 1.6; font-size: 13px; }
+.commentActions { flex-wrap: wrap; gap: 2px; button { min-height: 30px; padding: 5px 7px; } .reportButton { margin-left: auto; font-size: 10px; } }
+.replies { margin: 10px 0 0 12px; padding-left: 12px; .comment:last-child { padding-bottom: 8px; border-bottom: 1px solid var(--border); } }
+.composer { padding: 12px 14px; textarea { height: 58px; min-height: 48px; } }
+.composerBottom { flex-wrap: wrap; gap: 8px; margin-top: 6px; small { margin-right: auto; } }
+.attachButton { display: flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--journal-accent); padding: 4px 0; font-size: 11px !important; }
+.pendingFiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; > div { display: flex; align-items: center; min-width: 0; gap: 7px; padding: 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; } img, video { width: 44px; height: 44px; object-fit: cover; border-radius: 5px; } span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; } button { margin-left: auto; border: 0; color: var(--text-muted); background: transparent; padding: 4px; font-size: 18px; } }
+.attachments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; max-width: 540px; &[data-count='1'] { grid-template-columns: minmax(0, 1fr); max-width: 380px; } > a, > video { min-width: 0; width: 100%; max-height: 290px; border-radius: 9px; overflow: hidden; border: 1px solid var(--border); background: #000; } img { display: block; width: 100%; height: 100%; max-height: 270px; object-fit: cover; } video { object-fit: contain; } }
+.reportForm { margin: 12px 0 4px; padding: 14px; border: 1px solid #84b5ff40; border-radius: 10px; background: #2478ed0c; display: flex; flex-direction: column; gap: 11px; > strong { font-size: 13px; } label { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--text-muted); } select, textarea { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px; font-size: 13px; max-width: 100%; resize: vertical; } > div { display: flex; gap: 10px; justify-content: flex-end; } }
+.hiddenMessage { color: var(--text-faint); font-size: 12px; font-style: italic; margin: 9px 0; }
+@media (min-width: 1024px) and (max-width: 1190px) { .layout { grid-template-columns: 135px minmax(0, 1fr) 215px; gap: 17px; } .cardBody { padding: 20px; } .sideBox { padding: 17px; } }
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .categories { position: static; flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 0; gap: 4px; a { padding: 8px 10px; gap: 6px; font-size: 12px; } }
+  .feedDescription { font-size: 12px; margin-bottom: 18px; }
+  .search { margin-bottom: 19px; }
+  .card h2 { font-size: 22px; }
+  .cardBody { padding: 18px; gap: 12px; }
+  .cardBody > p { font-size: 13px; }
+  .cardCover { aspect-ratio: 1.7; }
+  .comment { padding: 12px 12px 8px; margin: 8px 0; }
+  .replies { margin-left: 3px; padding-left: 8px; .replies { margin-left: 0; padding-left: 5px; } }
+  .commentActions button { min-height: 32px; }
+  .reportForm select, .reportForm textarea { font-size: 16px; }
+  .pendingFiles { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) { .categories a { padding: 8px 6px; small { display: none; } } .attachButton span { display: none; } .composerBottom { gap: 7px; } }

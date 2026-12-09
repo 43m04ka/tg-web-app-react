@@ -4,7 +4,7 @@ const screen = lazy(() => import('./PagesScreen'));
 
 export default {
     id: 'pages',
-    title: 'Текстовые страницы',
+    title: 'Публикации',
     group: 'storefront',
     icon: 'pages',
     order: 57.5,

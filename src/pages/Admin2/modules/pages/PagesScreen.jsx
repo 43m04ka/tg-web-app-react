@@ -6,6 +6,7 @@ import {keys} from '../../platform/resources';
 import {useResource} from '../../platform/useResource';
 import {fetchTextPages} from './api';
 import PageEditor from './PageEditor';
+import ModerationPanel from './ModerationPanel';
 import {SECTIONS, TAG_OPTIONS, sectionOf} from './pagesModel';
 import style from './PagesScreen.module.scss';
 
@@ -16,14 +17,14 @@ const dayTitle = (value) => (value ? new Date(value).toLocaleDateString('ru-RU')
 const tagTitle = (tag) => TAG_OPTIONS.find((option) => option.value === tag && tag)?.title || '';
 
 export default function PagesScreen() {
-    usePageHeader('Текстовые страницы');
+    usePageHeader('Публикации');
 
     const navigate = useNavigate();
     const {id} = useParams();
     const {value, patch, withQuery} = useCollectionState(DEFAULTS);
 
-    const section = sectionOf(value.section).id;
-    const list = useResource(keys.textPageList(section), () => fetchTextPages(section));
+    const section = value.section === 'reports' ? 'reports' : sectionOf(value.section).id;
+    const list = useResource(keys.textPageList(section), () => fetchTextPages(section), {enabled: section !== 'reports'});
 
     const all = useMemo(() => list.data?.result || [], [list.data]);
 
@@ -90,6 +91,10 @@ export default function PagesScreen() {
         if (wasNew && page?.id) navigate(withQuery(`/admin/pages/${page.id}`), {replace: true});
     }, [navigate, withQuery]);
 
+    const tabs = <Tabs items={[...SECTIONS, {id: 'reports', title: 'Жалобы'}].map((item) => ({id: item.id, title: item.title}))} value={section} onChange={(next) => patch({section: next, search: ''})}/>;
+
+    if (section === 'reports' && !id) return <Workspace><div className={style.moderation}>{tabs}<ModerationPanel/></div></Workspace>;
+
     if (id) {
         return (
             <Workspace>
@@ -120,13 +125,7 @@ export default function PagesScreen() {
                     onChange: (next) => patch({search: next}),
                     placeholder: 'Заголовок или адрес'
                 }}
-                filters={(
-                    <Tabs
-                        items={SECTIONS.map((item) => ({id: item.id, title: item.title}))}
-                        value={section}
-                        onChange={(next) => patch({section: next, search: ''})}
-                    />
-                )}
+                filters={tabs}
                 actions={(
                     <>
                         <Button size="s" variant="primary" onClick={startNew}>

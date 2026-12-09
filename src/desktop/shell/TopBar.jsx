@@ -106,7 +106,7 @@ export default function TopBar({onSearchOpenChange}) {
     const {groups: menu, select: selectMenuItem} = useSiteMenu();
 
     return (
-        <header className={isScrolled ? `${style.bar} ${style.barScrolled}` : style.bar}>
+        <header className={isScrolled ? `${style.bar} ${style.barScrolled}` : style.bar} data-journal={/^\/(articles|faq|news)(\/|$)/.test(pathname) ? '' : undefined}>
             <div className={style.utility}>
                 <div className={style.utilityInner}>
                     <span className={style.fulfillment} title="Приём заказов круглосуточно">

@@ -7,7 +7,7 @@ import JournalMedia from './JournalMedia';
 import ReportForm from './ReportForm';
 import style from './Journal.module.scss';
 
-function Composer({slug, parentId, onSaved, onClosed, onCancel, onRestricted}) {
+function Composer({slug, parentId, parentName, onSaved, onClosed, onCancel, onRestricted}) {
     const [text, setText] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -45,14 +45,15 @@ function Composer({slug, parentId, onSaved, onClosed, onCancel, onRestricted}) {
         } finally {setBusy(false);}
     };
     return <form className={style.composer} onSubmit={submit}>
-        <label><span>{parentId ? 'Ваш ответ' : 'Ваш комментарий'}</span><textarea ref={input} rows={3} maxLength={4000} value={text} onChange={(event) => setText(event.target.value)} placeholder={parentId ? 'Поделитесь своим мнением…' : 'Что вы думаете? Поделитесь опытом или задайте вопрос.'} disabled={busy}/></label>
+        {parentId ? <div className={style.replyingTo}><JournalIcon name="reply"/><span>Ответ для {parentName}</span></div> : null}
+        <label><span>{parentId ? 'Ваш ответ' : 'Ваш комментарий'}</span><textarea ref={input} rows={2} maxLength={4000} value={text} onChange={(event) => setText(event.target.value)} placeholder={parentId ? 'Напишите ответ…' : 'Присоединяйтесь к обсуждению…'} disabled={busy}/></label>
         {files.length ? <div className={style.pendingFiles}>{files.map((item) => <div key={item.url}>{item.file.type.startsWith('image/') ? <img src={item.url} alt="Предпросмотр фото"/> : <video src={item.url} muted preload="metadata"/>}<span>{item.file.name}</span><button aria-label={`Убрать вложение ${item.file.name}`} type="button" disabled={busy} onClick={() => {URL.revokeObjectURL(item.url); const next = files.filter((entry) => entry !== item); filesRef.current = next; setFiles(next);}}>×</button></div>)}</div> : null}
         <div className={style.composerBottom}><input ref={fileInput} className={style.fileInput} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple aria-label="Прикрепить фото или видео" onChange={selectFiles} disabled={busy}/><button className={style.attachButton} type="button" aria-label="Добавить фото или видео" title="До 4 файлов: фото до 5 МБ, видео до 15 МБ" disabled={busy || files.length >= 4} onClick={() => fileInput.current?.click()}><JournalIcon name="attach"/><span>Фото / видео</span></button><small>{text.length} / 4000</small>{onCancel ? <button className={style.textButton} type="button" onClick={onCancel}>Отмена</button> : null}<button className={style.primary} disabled={busy || (!text.trim() && !files.length)}>{busy ? 'Отправляем…' : parentId ? 'Ответить' : 'Отправить'}</button></div>
         {error ? <p className={style.formError} role="alert">{error}</p> : null}
     </form>;
 }
 
-function Comment({item, slug, enabled, onClosed, onAdded, onRestricted}) {
+function Comment({item, parent, slug, enabled, onClosed, onAdded, onRestricted}) {
     const [row, setRow] = useState(item);
     const [reply, setReply] = useState(false);
     const [children, setChildren] = useState(null);
@@ -78,24 +79,29 @@ function Comment({item, slug, enabled, onClosed, onAdded, onRestricted}) {
         catch (failure) {if (failure.code === 'DISCUSSION_CLOSED') onClosed(); if (failure.code === 'PARTICIPATION_RESTRICTED') onRestricted(failure.message); if (failure.status === 401) openLogin('discussion'); setError(failure.message);}
         finally {setVoting(false);}
     };
-    return <article className={style.comment} data-hidden={row.hidden ? '' : undefined}>
-        <div className={style.commentHeader}><span className={style.avatar} aria-hidden="true">{(row.displayName || 'У').slice(0, 1).toUpperCase()}</span><strong>{row.displayName}</strong><time dateTime={row.createdAt}>{shortDate(row.createdAt)}</time></div>
+    return <article id={`comment-${row.id}`} className={style.comment} data-hidden={row.hidden ? '' : undefined} data-depth={row.depth}>
+        <span className={style.avatar} aria-hidden="true" data-tone={(row.displayName || '').length % 3}>{(row.displayName || 'У').slice(0, 1).toUpperCase()}</span>
+        <div className={style.commentBody}>
+        <div className={style.commentHeader}><strong>{row.displayName}</strong><time dateTime={row.createdAt}>{shortDate(row.createdAt)}</time></div>
+        {parent ? <a className={style.replyContext} href={`#comment-${parent.id}`} aria-label={`Перейти к сообщению ${parent.displayName}`}><JournalIcon name="reply"/><span><strong>{parent.hidden ? 'Сообщение скрыто' : parent.displayName}</strong><small>{parent.hidden ? 'Сообщение скрыто модератором' : parent.text || 'Вложение'}</small></span></a> : null}
         {row.hidden ? <p className={style.hiddenMessage}>Сообщение скрыто модератором</p> : <><p className={style.commentText}>{row.text}</p><JournalMedia items={row.attachments}/></>}
         <div className={style.commentActions}>
             {!row.hidden ? <><button type="button" aria-label="Нравится" aria-pressed={row.myVote === 1} disabled={!enabled || voting} onClick={() => vote(1)}><JournalIcon name="like"/>{row.likes}</button>
             <button type="button" aria-label="Не нравится" aria-pressed={row.myVote === -1} disabled={!enabled || voting} onClick={() => vote(-1)}><JournalIcon name="like" className={style.dislike}/>{row.dislikes}</button></> : null}
-            {enabled && !row.hidden && row.depth < 6 ? <button type="button" onClick={() => setReply(!reply)}>Ответить</button> : null}
-            {!row.hidden ? <button className={style.reportButton} type="button" disabled={row.reported} onClick={() => {if (account?.kind !== 'user') {openLogin('discussion'); return;} setReportOpen(!reportOpen);}}><JournalIcon name="flag"/>{row.reported ? 'Жалоба отправлена' : 'Пожаловаться'}</button> : null}
+            {enabled && !row.hidden && row.depth < 6 ? <button type="button" onClick={() => setReply(!reply)}><JournalIcon name="reply"/>Ответить</button> : null}
+            {!row.hidden ? <button className={style.reportButton} type="button" aria-label={row.reported ? 'Жалоба отправлена' : 'Пожаловаться'} title={row.reported ? 'Жалоба отправлена' : 'Пожаловаться'} disabled={row.reported} onClick={() => {if (account?.kind !== 'user') {openLogin('discussion'); return;} setReportOpen(!reportOpen);}}><JournalIcon name="flag"/>{row.reported ? <span>Отправлена</span> : null}</button> : null}
         </div>
         {reportOpen ? <ReportForm slug={slug} id={row.id} onClose={() => setReportOpen(false)} onSent={() => {setReportOpen(false); setRow((old) => ({...old, reported: true}));}}/> : null}
         {error ? <p className={style.formError} role="alert">{error}</p> : null}
-        {enabled && !row.hidden && reply ? <Composer slug={slug} parentId={row.id} onClosed={onClosed} onRestricted={onRestricted} onCancel={() => setReply(false)} onSaved={(created) => {
+        {enabled && !row.hidden && reply ? <Composer slug={slug} parentId={row.id} parentName={row.displayName} onClosed={onClosed} onRestricted={onRestricted} onCancel={() => setReply(false)} onSaved={(created) => {
             setReply(false); setRow((old) => ({...old, replyCount: old.replyCount + 1}));
-            setChildren((old) => old ? {...old, total: old.total + 1, items: old.items.length >= old.total ? mergeComments(old.items, [created]) : old.items} : {items: [], total: row.replyCount + 1});
+            if (!children && row.replyCount) loadReplies();
+            else setChildren((old) => old ? {...old, total: old.total + 1, items: old.items.length >= old.total ? mergeComments(old.items, [created]) : old.items} : {items: [created], total: 1});
             onAdded();
         }}/> : null}
-        {children?.items.length ? <div className={style.replies}>{children.items.map((child) => <Comment key={child.id} item={child} slug={slug} enabled={enabled} onClosed={onClosed} onAdded={onAdded} onRestricted={onRestricted}/>)}</div> : null}
         {(!children && row.replyCount > 0) || (children && children.items.length < children.total) ? <button className={style.replyMore} type="button" disabled={busy} onClick={loadReplies}>{busy ? 'Загружаем…' : `Показать ответы · ${children ? children.total - children.items.length : row.replyCount}`}</button> : null}
+        </div>
+        {children?.items.length ? <div className={style.replies}>{children.items.map((child) => <Comment key={child.id} item={child} parent={row} slug={slug} enabled={enabled} onClosed={onClosed} onAdded={onAdded} onRestricted={onRestricted}/>)}</div> : null}
     </article>;
 }
 

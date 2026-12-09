@@ -44,7 +44,6 @@ export default function JournalArticle({section}) {
             </div><aside className={style.articleAside}>
                 {entries.length ? <div className={style.sideBox}><TextToc entries={entries}/></div> : null}
                 {page.gameRating ? <div className={style.sideBox}><span className={style.sideEyebrow}>МНЕНИЕ КРИТИКОВ</span><h2>Оценка игры</h2><RatingCard rating={page.gameRating}/></div> : null}
-                <div className={style.sideBox}><h2>Есть вопрос?</h2><p>Поделитесь опытом с другими игроками под публикацией.</p><a className={style.discussionLink} href="#discussion" onClick={(event) => {event.preventDefault(); document.getElementById('discussion')?.scrollIntoView({behavior: 'smooth'});}}>К обсуждению <JournalIcon name="arrow"/></a></div>
                 <Link className={style.backToFeed} to="/articles">← Все публикации</Link>
             </aside></div>
         </>}

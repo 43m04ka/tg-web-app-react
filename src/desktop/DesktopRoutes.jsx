@@ -16,7 +16,8 @@ import DesktopProduct from './pages/Product/DesktopProduct';
 import DesktopPay from './pages/Pay/DesktopPay';
 import DesktopMarketplace from './pages/Marketplace/DesktopMarketplace';
 import DesktopTextPage from './pages/TextPages/DesktopTextPage';
-import DesktopTextList from './pages/TextPages/DesktopTextList';
+import Journal from '../pages/Journal/Journal';
+import JournalArticle from '../pages/Journal/JournalArticle';
 import LegacyPost from '../pages/TextPages/LegacyPost';
 import {LEGACY_ROUTES} from '../shared/textPages/textPageModel';
 import {readPending} from '../pages/Pay/payModel';
@@ -106,10 +107,12 @@ export default function DesktopRoutes({sections}) {
             <Route path="/favorites" element={<EnsurePage><DesktopFavorites/></EnsurePage>}/>
             <Route path="/history" element={<EnsurePage><DesktopHistory/></EnsurePage>}/>
             <Route path="/info/:slug" element={<DesktopTextPage section="page"/>}/>
-            <Route path="/faq" element={<DesktopTextList section="guide"/>}/>
-            <Route path="/faq/:slug" element={<DesktopTextPage section="guide"/>}/>
-            <Route path="/news" element={<DesktopTextList section="news"/>}/>
-            <Route path="/news/:slug" element={<DesktopTextPage section="news"/>}/>
+            <Route path="/articles" element={<Journal/>}/>
+            <Route path="/articles/:slug" element={<JournalArticle section="article"/>}/>
+            <Route path="/faq" element={<Journal section="guide"/>}/>
+            <Route path="/faq/:slug" element={<JournalArticle section="guide"/>}/>
+            <Route path="/news" element={<Journal section="news"/>}/>
+            <Route path="/news/:slug" element={<JournalArticle section="news"/>}/>
             <Route path="/tpost/:legacy" element={<LegacyPost/>}/>
             {LEGACY_ROUTES.map((route) => (
                 <Route key={route.path} path={route.path} element={<Navigate to={route.to} replace/>}/>

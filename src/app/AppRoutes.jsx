@@ -17,7 +17,8 @@ import Services from '../pages/Services/Services';
 import Subscription from '../pages/Subscription/Subscription';
 import Pay from '../pages/Pay/Pay';
 import TextPage from '../pages/TextPages/TextPage';
-import TextList from '../pages/TextPages/TextList';
+import Journal from '../pages/Journal/Journal';
+import JournalArticle from '../pages/Journal/JournalArticle';
 import LegacyPost from '../pages/TextPages/LegacyPost';
 import {LEGACY_ROUTES} from '../shared/textPages/textPageModel';
 import {readPending} from '../pages/Pay/payModel';
@@ -142,10 +143,12 @@ export default function AppRoutes({sections}) {
                 <Route path="/favorites" element={<RequirePage><Favorites/></RequirePage>}/>
                 <Route path="/history" element={<RequirePage><OrderHistory/></RequirePage>}/>
                 <Route path="/info/:slug" element={<TextPage section="page"/>}/>
-                <Route path="/faq" element={<TextList section="guide"/>}/>
-                <Route path="/faq/:slug" element={<TextPage section="guide"/>}/>
-                <Route path="/news" element={<TextList section="news"/>}/>
-                <Route path="/news/:slug" element={<TextPage section="news"/>}/>
+                <Route path="/articles" element={<Journal/>}/>
+                <Route path="/articles/:slug" element={<JournalArticle section="article"/>}/>
+                <Route path="/faq" element={<Journal section="guide"/>}/>
+                <Route path="/faq/:slug" element={<JournalArticle section="guide"/>}/>
+                <Route path="/news" element={<Journal section="news"/>}/>
+                <Route path="/news/:slug" element={<JournalArticle section="news"/>}/>
                 <Route path="/tpost/:legacy" element={<LegacyPost/>}/>
                 {LEGACY_ROUTES.map((route) => (
                     <Route key={route.path} path={route.path} element={<Navigate to={route.to} replace/>}/>

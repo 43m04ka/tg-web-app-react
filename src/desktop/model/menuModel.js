@@ -109,9 +109,9 @@ export const menuGroups = ({storefronts, sections, catalogs, blocks, pageLinks})
         {
             key: 'guides',
             icon: 'book',
-            label: 'База знаний',
+            label: 'Журнал и инструкции',
             action: 'route',
-            to: '/faq',
+            to: '/articles',
             columns: [{
                 key: 'guides',
                 title: 'Инструкции',

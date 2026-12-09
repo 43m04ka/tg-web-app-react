@@ -115,7 +115,7 @@ export default function TopBar({onSearchOpenChange}) {
                     </span>
                     <div className={style.utilityLinks}>
                         <RouteLink to="/activate" className={style.marketplace}>Получить заказ с маркетплейса</RouteLink>
-                        <RouteLink to="/faq">База знаний</RouteLink>
+                        <RouteLink to="/articles">Журнал и инструкции</RouteLink>
                         <ReviewRating withLabel/>
                     </div>
                 </div>

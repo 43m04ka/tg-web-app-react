@@ -19,6 +19,7 @@ import {menuForBot} from './moreMenu';
 import {useProfileSummary} from './useProfileSummary';
 import AccountCard from '../../shared/ui/AccountCard/AccountCard';
 import style from './More.module.scss';
+import {BubbleIcon} from '../OrderChat/ChatIcons';
 
 const PREVIEW_LIMIT = 2;
 
@@ -41,6 +42,7 @@ const pluralOrders = (count) => {
 export default function More() {
     const activeChats = useActiveChatIds();
     const navigate = useNavigate();
+    const latestChatId = activeChats.length ? Math.max(...activeChats) : null;
     const {contentSafeAreaInset, safeAreaInset} = useAppInsets();
 
     const user = useSessionStore((state) => state.user);
@@ -164,6 +166,12 @@ export default function More() {
                     <span className={style.helloNote}>Заказы, избранное и справка — здесь</span>
                 </span>
             </header>
+
+            {latestChatId ? <button type="button" className={style.activeChat} onClick={() => go(`/orders/${latestChatId}`)}>
+                <span className={style.activeChatIcon}><BubbleIcon/></span>
+                <span className={style.activeChatBody}><span><ChatIndicator/>Есть активный чат</span><strong>Перейти в чат заказа</strong></span>
+                <ChevronIcon className={style.activeChatArrow}/>
+            </button> : null}
 
             <div className={style.stats}>
                 {stats.map((stat) => (

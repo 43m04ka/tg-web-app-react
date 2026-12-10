@@ -42,10 +42,19 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const sendingRef = useRef(false);
     const changeRef = useRef(onChange);
     changeRef.current = onChange;
+    const ready = Boolean(data);
 
     useEffect(() => () => {
         for (const item of pendingRef.current) if (item.preview) URL.revokeObjectURL(item.preview);
     }, []);
+
+    useEffect(() => {
+        const node = scrollRef.current;
+        if (!node || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(() => {if (bottomRef.current) node.scrollTop = node.scrollHeight;});
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [ready, orderId]);
 
     const pickFiles = (event) => {
         const selected = Array.from(event.target.files || []);

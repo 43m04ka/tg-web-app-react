@@ -18,6 +18,7 @@ import {useScrollMemory} from '../../shell/ScrollAreaContext';
 import {Reveal} from '../../shell/useReveal';
 import AccountCard from '../../../shared/ui/AccountCard/AccountCard';
 import style from './DesktopMore.module.scss';
+import {BubbleIcon} from '../../../pages/OrderChat/ChatIcons';
 
 const PREVIEW_LIMIT = 4;
 
@@ -40,6 +41,7 @@ const pluralOrders = (count) => {
 export default function DesktopMore() {
     const activeChats = useActiveChatIds();
     const navigate = useNavigate();
+    const latestChatId = activeChats.length ? Math.max(...activeChats) : null;
 
     const user = useSessionStore((state) => state.user);
     const account = useSessionStore((state) => state.account);
@@ -111,6 +113,12 @@ export default function DesktopMore() {
                     <span className={style.helloNote}>Заказы, избранное и справка — здесь</span>
                 </span>
 
+                <div className={style.accountActions}>
+                    {latestChatId ? <button type="button" className={style.activeChat} onClick={() => navigate(`/orders/${latestChatId}`)}>
+                        <span className={style.activeChatIcon}><BubbleIcon/></span>
+                        <span className={style.activeChatBody}><span><ChatIndicator/>Есть активный чат</span><strong>Перейти в чат заказа</strong></span>
+                        <ChevronIcon className={style.activeChatArrow}/>
+                    </button> : null}
                 <div className={style.stats}>
                     {stats.map((stat, index) => (
                         <button
@@ -128,7 +136,7 @@ export default function DesktopMore() {
                             <span className={style.statLabel}>{stat.label}{stat.key === 'orders' && activeChats.length ? <ChatIndicator/> : null}</span>
                         </button>
                     ))}
-                </div>
+                </div></div>
             </header>
 
             <div className={style.body}>

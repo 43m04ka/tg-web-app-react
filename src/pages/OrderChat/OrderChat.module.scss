@@ -7,10 +7,10 @@
 }
 
 .conversation {
-  --chat-card: var(--a2-plane, #11151d);
-  --chat-raised: var(--a2-card, #202631);
-  --chat-line: var(--a2-border, rgba(150, 171, 210, .12));
-  --chat-muted: var(--a2-text-muted, #8290a4);
+  --chat-card: var(--bg-elevated, #08090c);
+  --chat-raised: #14161b;
+  --chat-line: var(--border-subtle, rgba(255,255,255,.07));
+  --chat-muted: var(--text-muted, #92949c);
   display: grid;
   grid-template: 32px minmax(0, 1fr) / minmax(230px, 290px) minmax(0, 1fr);
   gap: 12px 20px;
@@ -24,7 +24,7 @@
 .workspaceHead { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .back { display: inline-flex; gap: 8px; align-items: center; padding: 5px 0; border: 0; background: none; color: var(--chat-muted, #8290a4); font: inherit; font-size: 13px; cursor: pointer; svg { width: 18px; height: 18px; } &:hover { color: inherit; } }
 .workspaceTitle, .detailsToggle { display: none; }
-.summary { align-self: start; max-height: 100%; overflow-y: auto; padding: 20px; border: 1px solid var(--chat-line); border-radius: 20px; background: linear-gradient(150deg, rgba(76, 125, 214, .06), transparent 55%), var(--chat-card); box-shadow: 0 12px 35px rgba(0, 0, 0, .1); min-width: 0; box-sizing: border-box; }
+.summary { align-self: start; max-height: 100%; overflow-y: auto; padding: 20px; border: 1px solid var(--chat-line); border-radius: 20px; background: var(--chat-card); box-shadow: 0 12px 35px rgba(0, 0, 0, .1); min-width: 0; box-sizing: border-box; }
 .orderHeading { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 11px; color: var(--chat-muted); }
 .status { color: #8db9fc; background: rgba(57, 123, 232, .12); padding: 5px 8px; border-radius: 7px; }
 .summaryBrand { display: flex; align-items: center; gap: 11px; margin: 20px 0; h1 { font-size: 17px; line-height: 1.3; font-weight: 650; margin: 0; letter-spacing: -.3px; } }
@@ -39,17 +39,17 @@
 .peer { flex: 1; min-width: 0; display: grid; gap: 4px; strong { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } > span { display: flex; align-items: center; color: var(--chat-muted); font-size: 10px; } }
 .closeButton { display: flex; gap: 5px; align-items: center; border: 1px solid var(--chat-line); background: transparent; color: var(--chat-muted); border-radius: 9px; padding: 7px 9px; font: inherit; font-size: 11px; cursor: pointer; svg { width: 13px; height: 13px; } &:hover { background: rgba(115, 145, 195, .08); color: inherit; } &:disabled { opacity: .5; } }
 .quickPay { background: rgba(47, 119, 234, .12); color: #89b5fb; text-decoration: none; border-radius: 9px; padding: 9px 10px; font-size: 11px; }
-.messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: radial-gradient(ellipse at 70% 20%, rgba(52, 94, 151, .065), transparent 62%), linear-gradient(155deg, rgba(0,0,0,.07), transparent 45%); }
+.messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg, #040509); }
 .messageFlow { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px 18px; min-height: 100%; box-sizing: border-box; &::before { content: ''; flex: 1; } }
 .day { display: flex; justify-content: center; margin: 10px 0 8px; span { border: 1px solid rgba(133, 151, 185, .07); border-radius: 20px; background: rgba(114, 139, 179, .07); color: var(--chat-muted); font-size: 10px; padding: 4px 10px; } }
 .message { align-self: flex-start; max-width: min(84%, 570px); padding: 8px 11px; border: 1px solid rgba(145, 165, 201, .08); background: var(--chat-raised); border-radius: 15px; flex-shrink: 0; overflow-wrap: anywhere; box-shadow: 0 2px 6px rgba(0, 0, 0, .06); p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.4; font-weight: 400; } }
 .groupStart { margin-top: 6px; }
 .groupEnd { border-bottom-left-radius: 5px; }
-.mine { align-self: flex-end; color: #fff; background: linear-gradient(130deg, #2c79e9, #2164c9); border-color: rgba(100, 160, 255, .18); box-shadow: inset 0 1px rgba(255,255,255,.055), 0 2px 7px rgba(11, 51, 111, .13); &.groupEnd { border-bottom-left-radius: 15px; border-bottom-right-radius: 5px; } }
+.mine { align-self: flex-end; color: #fff; background: #17457f; border-color: rgba(100, 160, 255, .18); box-shadow: inset 0 1px rgba(255,255,255,.055), 0 2px 7px rgba(11, 51, 111, .13); &.groupEnd { border-bottom-left-radius: 15px; border-bottom-right-radius: 5px; } }
 .messageMeta { float: right; display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; margin: 6px -2px -2px 11px; color: var(--chat-muted); font-size: 9px; line-height: 12px; svg { width: 11px; height: 11px; } .mine & { color: rgba(220, 236, 255, .65); } }
 .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 16px; gap: 12px; strong { font-size: 14px; font-weight: 550; } p { font-size: 12px; line-height: 1.6; color: var(--chat-muted); margin: 0; max-width: 250px; } }
 .emptyIcon { width: 48px; height: 48px; padding: 13px; border: 1px solid var(--chat-line); border-radius: 17px; background: rgba(82, 133, 213, .07); color: #77a9f5; box-sizing: border-box; }
-.composer { display: flex; align-items: flex-end; gap: 9px; flex-shrink: 0; margin: 0; padding: 10px 12px; border-top: 1px solid var(--chat-line); background: var(--chat-card); textarea { flex: 1; width: 0; resize: none; max-height: 160px; min-height: 40px; padding: 10px 12px; border: 1px solid rgba(130, 155, 195, .1); outline: none; border-radius: 18px; background: var(--chat-raised); color: inherit; font: inherit; font-size: 15px; font-weight: 400; line-height: 20px; box-sizing: border-box; transition: border-color .15s; &:focus { border-color: rgba(78, 138, 231, .36); } &::placeholder { color: var(--chat-muted); opacity: .8; } } button { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 10px; border: 0; border-radius: 50%; background: linear-gradient(145deg, #3985f4, #1d63cd); color: #fff; cursor: pointer; box-shadow: 0 3px 9px rgba(22, 79, 171, .18); svg { width: 19px; height: 19px; } &:disabled { background: rgba(74, 126, 201, .15); color: #5e7698; cursor: default; box-shadow: none; } } }
+.composer { display: flex; align-items: flex-end; gap: 9px; flex-shrink: 0; margin: 0; padding: 10px 12px; border-top: 1px solid var(--chat-line); background: var(--chat-card); textarea { flex: 1; width: 0; resize: none; max-height: 160px; min-height: 40px; padding: 10px 12px; border: 1px solid rgba(130, 155, 195, .1); outline: none; border-radius: 18px; background: var(--chat-raised); color: inherit; font: inherit; font-size: 15px; font-weight: 400; line-height: 20px; box-sizing: border-box; transition: border-color .15s; &:focus { border-color: rgba(78, 138, 231, .36); } &::placeholder { color: var(--chat-muted); opacity: .8; } } button { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 10px; border: 0; border-radius: 50%; background: #215ca8; color: #fff; cursor: pointer; box-shadow: 0 3px 9px rgba(22, 79, 171, .18); svg { width: 19px; height: 19px; } &:disabled { background: rgba(74, 126, 201, .15); color: #5e7698; cursor: default; box-shadow: none; } } }
 .closedNote { flex-shrink: 0; margin: 0; padding: 8px 16px 0; font-size: 10px; line-height: 1.5; color: var(--chat-muted); }
 .error { flex-shrink: 0; margin: 0; padding: 8px 16px; font-size: 12px; color: #f27b8b; }
 .older { flex-shrink: 0; align-self: center; border: 0; background: rgba(114, 139, 179, .07); color: #87b0ef; border-radius: 20px; font: inherit; font-size: 11px; padding: 7px 12px; margin: 5px 0; cursor: pointer; }
@@ -80,3 +80,14 @@
 }
 @keyframes summaryReveal { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .summaryOpen { animation: none; } .detailsToggle svg, .composer textarea { transition: none; } }
+
+.attachments { display: grid; gap: 7px; margin-bottom: 5px; max-width: 100%; }
+.gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 360px; max-width: 100%; }
+.onlyMeta { min-height: 12px; .messageMeta { margin-top: 1px; } }
+.withAttachments { padding: 6px; p { padding: 0 4px; } }
+.attachmentDrafts { display: flex; flex-shrink: 0; gap: 8px; overflow-x: auto; padding: 8px 12px 0; background: var(--chat-card); }
+.attachmentDraft { display: flex; align-items: center; flex: 0 0 185px; min-width: 0; gap: 8px; padding: 7px; border: 1px solid var(--chat-line); border-radius: 10px; background: var(--chat-raised); > img { flex-shrink: 0; width: 32px; height: 32px; border-radius: 6px; object-fit: cover; } > svg { flex-shrink: 0; width: 27px; height: 27px; color: var(--chat-muted); } > span { flex: 1; display: grid; gap: 4px; min-width: 0; strong { font-size: 10px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } small { font-size: 9px; color: var(--chat-muted); } } > button { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; padding: 3px; border: 0; border-radius: 5px; background: transparent; color: var(--chat-muted); cursor: pointer; svg { width: 14px; height: 14px; } &:disabled { opacity: .4; } } }
+.attachControl { position: relative; flex-shrink: 0; }
+.composer .attachButton { padding: 9px; background: transparent; color: var(--chat-muted); border-radius: 10px; box-shadow: none; svg { width: 21px; height: 21px; } &:hover, &[aria-expanded=true] { color: #b7c8e3; background: rgba(130,150,185,.07); } &:disabled { background: transparent; opacity: .4; } }
+.attachmentMenu { position: absolute; z-index: 8; bottom: calc(100% + 13px); left: 0; width: 185px; padding: 5px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: #14161b; box-shadow: 0 12px 36px rgba(0,0,0,.55); }
+.composer .attachmentMenu button { display: flex; align-items: center; gap: 10px; width: 100%; height: auto; border-radius: 8px; background: transparent; box-shadow: none; padding: 10px; color: #e5e9f0; font: inherit; font-size: 12px; text-align: left; svg { width: 18px; height: 18px; color: #8dacca; } &:hover, &:focus-visible { background: rgba(130,155,190,.09); } }

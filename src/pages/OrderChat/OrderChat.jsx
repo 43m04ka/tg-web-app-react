@@ -6,8 +6,9 @@ import {useSessionStore} from '../../store/useSessionStore';
 import OrderCodes from '../../shared/ui/OrderCodes/OrderCodes';
 import ChatIndicator from '../../shared/ui/ChatIndicator/ChatIndicator';
 import {formatMoney, statusOf} from '../Account/orderStatus';
-import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon} from './ChatIcons';
+import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon, PaperclipIcon, FileIcon, PhotoIcon, CloseIcon} from './ChatIcons';
 import {useChatViewport} from './useChatViewport';
+import ChatAttachment, {fileSize} from './ChatAttachment';
 import style from './OrderChat.module.scss';
 
 export const mergeMessages = (previous, incoming) => [...new Map([...previous, ...incoming]
@@ -22,6 +23,13 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const textareaRef = useRef(null);
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
+    const [pendingFiles, setPendingFiles] = useState([]);
+    const [attachMenu, setAttachMenu] = useState(false);
+    const [composeError, setComposeError] = useState('');
+    const pendingRef = useRef([]);
+    const attachRef = useRef(null);
+    const mediaInput = useRef(null);
+    const fileInput = useRef(null);
     const [error, setError] = useState('');
     const [sending, setSending] = useState(false);
     const [historyBusy, setHistoryBusy] = useState(false);
@@ -37,6 +45,44 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const sendingRef = useRef(false);
     const changeRef = useRef(onChange);
     changeRef.current = onChange;
+
+    useEffect(() => () => {
+        for (const item of pendingRef.current) if (item.preview) URL.revokeObjectURL(item.preview);
+    }, []);
+
+    useEffect(() => {
+        if (!attachMenu) return undefined;
+        const outside = (event) => {if (!attachRef.current?.contains(event.target)) setAttachMenu(false);};
+        const escape = (event) => {if (event.key === 'Escape') setAttachMenu(false);};
+        window.addEventListener('pointerdown', outside);
+        window.addEventListener('keydown', escape);
+        return () => {window.removeEventListener('pointerdown', outside); window.removeEventListener('keydown', escape);};
+    }, [attachMenu]);
+
+    const pickFiles = (event) => {
+        const selected = Array.from(event.target.files || []);
+        event.target.value = '';
+        setAttachMenu(false);
+        if (!selected.length || sendingRef.current) return;
+        if (pendingRef.current.length + selected.length > 4) {setComposeError('В одном сообщении — до 4 файлов'); return;}
+        if (selected.some((item) => !item.size || item.size > 25 * 1024 * 1024)) {setComposeError('Выберите непустые файлы до 25 МБ каждый'); return;}
+        if ([...pendingRef.current.map((item) => item.file), ...selected].reduce((sum, item) => sum + item.size, 0) > 50 * 1024 * 1024) {setComposeError('Общий размер вложений — до 50 МБ'); return;}
+        const next = [...pendingRef.current, ...selected.map((item) => ({key: messageKey(), file: item,
+            preview: item.type.startsWith('image/') ? URL.createObjectURL(item) : ''}))];
+        pendingRef.current = next; setPendingFiles(next); setComposeError('');
+    };
+
+    const discardFile = (key) => {
+        if (sendingRef.current) return;
+        const item = pendingRef.current.find((entry) => entry.key === key);
+        if (item?.preview) URL.revokeObjectURL(item.preview);
+        pendingRef.current = pendingRef.current.filter((entry) => entry.key !== key);
+        setPendingFiles(pendingRef.current); setComposeError('');
+    };
+
+    const mediaLoaded = () => {
+        if (bottomRef.current && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    };
 
     const accept = (result, initial = false) => {
         setData(result);
@@ -109,24 +155,35 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const send = async (event) => {
         event.preventDefault();
         const text = draft.trim();
-        if (!text || text.length > 4000 || sendingRef.current) return;
+        const files = pendingRef.current.slice();
+        const filesKey = files.map((item) => item.key).join('|');
+        if ((!text && !files.length) || text.length > 4000 || sendingRef.current) return;
         sendingRef.current = true;
         setSending(true);
-        setError('');
-        if (sendKey.current?.text !== text) sendKey.current = {text, key: messageKey()};
+        setComposeError('');
+        if (sendKey.current?.text !== text || sendKey.current?.filesKey !== filesKey) sendKey.current = {text, filesKey, key: messageKey()};
         try {
+            let form;
+            if (files.length) {
+                form = new FormData();
+                form.append('text', text); form.append('clientKey', sendKey.current.key);
+                for (const item of files) form.append('files', item.file, item.file.name);
+            }
             const result = await chatRequest(`/${orderId}/messages`, {admin, method: 'POST', signal: controller.current.signal,
-                body: {text, clientKey: sendKey.current.key}});
+                form, body: form ? undefined : {text, clientKey: sendKey.current.key}});
             if (!alive.current) return;
             bottomRef.current = true;
             setMessages((previous) => mergeMessages(previous, [result.message]));
             setData((previous) => ({...previous, closed: false,
                 order: {...previous.order, chatEnabled: true, chatClosed: false, chatActive: true}}));
             setDraft((current) => current.trim() === text ? '' : current);
+            for (const item of files) if (item.preview) URL.revokeObjectURL(item.preview);
+            pendingRef.current = pendingRef.current.filter((entry) => !files.some((item) => item.key === entry.key));
+            setPendingFiles(pendingRef.current);
             sendKey.current = null;
             notifyChatChange();
             changeRef.current?.();
-        } catch (failure) {if (alive.current) setError(failure.message);}
+        } catch (failure) {if (alive.current) setComposeError(failure.message);}
         finally {sendingRef.current = false; if (alive.current) setSending(false);}
     };
 
@@ -217,21 +274,40 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
                         const dayLabel = day === new Date().toDateString() ? 'Сегодня' : new Date(message.createdAt).toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'});
                         return <React.Fragment key={message.id}>
                             {newDay ? <div className={style.day}><span>{dayLabel}</span></div> : null}
-                            <article data-message-id={message.id} className={`${style.message} ${message.sender === mine ? style.mine : ''} ${groupStart ? style.groupStart : ''} ${groupEnd ? style.groupEnd : ''}`}>
-                                <p><span>{message.text}</span><span className={style.messageMeta}><time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>{message.sender === mine ? <CheckIcon aria-hidden="true"/> : null}</span></p>
+                            <article data-message-id={message.id} className={`${style.message} ${message.sender === mine ? style.mine : ''} ${groupStart ? style.groupStart : ''} ${groupEnd ? style.groupEnd : ''} ${message.attachments?.length ? style.withAttachments : ''}`}>
+                                {message.attachments?.length ? <div className={`${style.attachments} ${message.attachments.length > 1 && message.attachments.every((item) => item.kind === 'image') ? style.gallery : ''}`}>
+                                    {message.attachments.map((item) => <ChatAttachment key={item.id} file={item} orderId={orderId} admin={admin} onLoad={mediaLoaded}/>)}
+                                </div> : null}
+                                <p className={!message.text ? style.onlyMeta : undefined}>{message.text ? <span>{message.text}</span> : null}<span className={style.messageMeta}><time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>{message.sender === mine ? <CheckIcon aria-hidden="true"/> : null}</span></p>
                             </article>
                         </React.Fragment>;
                     })}
                 </div>
             </div>
             {data.closed ? <p className={style.closedNote}>Общение закрыто. Новое сообщение снова откроет общение.</p> : null}
-            {error ? <p className={style.error} role="alert">{error}</p> : null}
+            {error || composeError ? <p className={style.error} role="alert">{composeError || error}</p> : null}
+            {pendingFiles.length ? <div className={style.attachmentDrafts} aria-label="Выбранные вложения">
+                {pendingFiles.map((item) => <div key={item.key} className={style.attachmentDraft}>
+                    {item.preview ? <img src={item.preview} alt=""/> : <FileIcon/>}
+                    <span><strong>{item.file.name}</strong><small>{fileSize(item.file.size)}</small></span>
+                    <button type="button" disabled={sending} aria-label={`Убрать из сообщения ${item.file.name}`} onClick={() => discardFile(item.key)}><CloseIcon/></button>
+                </div>)}
+            </div> : null}
             <form className={style.composer} onSubmit={send}>
+                <div ref={attachRef} className={style.attachControl}>
+                    <button type="button" className={style.attachButton} disabled={sending} aria-label="Прикрепить файл" aria-expanded={attachMenu} aria-haspopup="menu" onClick={() => setAttachMenu((value) => !value)}><PaperclipIcon/></button>
+                    {attachMenu ? <div className={style.attachmentMenu} role="menu" aria-label="Прикрепить">
+                        <button type="button" role="menuitem" onClick={() => {setAttachMenu(false); mediaInput.current.click();}}><PhotoIcon/>Фото и видео</button>
+                        <button type="button" role="menuitem" onClick={() => {setAttachMenu(false); fileInput.current.click();}}><FileIcon/>Файлы</button>
+                    </div> : null}
+                </div>
+                <input ref={mediaInput} type="file" accept="image/*,video/*" multiple hidden onChange={pickFiles} aria-label="Фото и видео"/>
+                <input ref={fileInput} type="file" multiple hidden onChange={pickFiles} aria-label="Файлы"/>
                 <textarea ref={textareaRef} aria-label="Сообщение" placeholder="Сообщение…" value={draft} maxLength={4000} rows={1}
                     onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
                         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {event.preventDefault(); send(event);}
                     }}/>
-                <button type="submit" disabled={sending || !draft.trim()} aria-label="Отправить сообщение">{sending ? '…' : <SendIcon/>}</button>
+                <button type="submit" disabled={sending || !draft.trim() && !pendingFiles.length} aria-label="Отправить сообщение">{sending ? '…' : <SendIcon/>}</button>
             </form>
         </section>
     </div>;

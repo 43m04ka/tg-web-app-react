@@ -6,9 +6,10 @@ import {useSessionStore} from '../../store/useSessionStore';
 import OrderCodes from '../../shared/ui/OrderCodes/OrderCodes';
 import ChatIndicator from '../../shared/ui/ChatIndicator/ChatIndicator';
 import {formatMoney, statusOf} from '../Account/orderStatus';
-import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon, PaperclipIcon, FileIcon, PhotoIcon, CloseIcon} from './ChatIcons';
+import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon, FileIcon, CloseIcon} from './ChatIcons';
 import {useChatViewport} from './useChatViewport';
 import ChatAttachment, {fileSize} from './ChatAttachment';
+import AttachmentPicker from './AttachmentPicker';
 import style from './OrderChat.module.scss';
 
 export const mergeMessages = (previous, incoming) => [...new Map([...previous, ...incoming]
@@ -24,12 +25,8 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
     const [pendingFiles, setPendingFiles] = useState([]);
-    const [attachMenu, setAttachMenu] = useState(false);
     const [composeError, setComposeError] = useState('');
     const pendingRef = useRef([]);
-    const attachRef = useRef(null);
-    const mediaInput = useRef(null);
-    const fileInput = useRef(null);
     const [error, setError] = useState('');
     const [sending, setSending] = useState(false);
     const [historyBusy, setHistoryBusy] = useState(false);
@@ -50,19 +47,9 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         for (const item of pendingRef.current) if (item.preview) URL.revokeObjectURL(item.preview);
     }, []);
 
-    useEffect(() => {
-        if (!attachMenu) return undefined;
-        const outside = (event) => {if (!attachRef.current?.contains(event.target)) setAttachMenu(false);};
-        const escape = (event) => {if (event.key === 'Escape') setAttachMenu(false);};
-        window.addEventListener('pointerdown', outside);
-        window.addEventListener('keydown', escape);
-        return () => {window.removeEventListener('pointerdown', outside); window.removeEventListener('keydown', escape);};
-    }, [attachMenu]);
-
     const pickFiles = (event) => {
         const selected = Array.from(event.target.files || []);
         event.target.value = '';
-        setAttachMenu(false);
         if (!selected.length || sendingRef.current) return;
         if (pendingRef.current.length + selected.length > 4) {setComposeError('В одном сообщении — до 4 файлов'); return;}
         if (selected.some((item) => !item.size || item.size > 25 * 1024 * 1024)) {setComposeError('Выберите непустые файлы до 25 МБ каждый'); return;}
@@ -294,20 +281,12 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
                 </div>)}
             </div> : null}
             <form className={style.composer} onSubmit={send}>
-                <div ref={attachRef} className={style.attachControl}>
-                    <button type="button" className={style.attachButton} disabled={sending} aria-label="Прикрепить файл" aria-expanded={attachMenu} aria-haspopup="menu" onClick={() => setAttachMenu((value) => !value)}><PaperclipIcon/></button>
-                    {attachMenu ? <div className={style.attachmentMenu} role="menu" aria-label="Прикрепить">
-                        <button type="button" role="menuitem" onClick={() => {setAttachMenu(false); mediaInput.current.click();}}><PhotoIcon/>Фото и видео</button>
-                        <button type="button" role="menuitem" onClick={() => {setAttachMenu(false); fileInput.current.click();}}><FileIcon/>Файлы</button>
-                    </div> : null}
-                </div>
-                <input ref={mediaInput} type="file" accept="image/*,video/*" multiple hidden onChange={pickFiles} aria-label="Фото и видео"/>
-                <input ref={fileInput} type="file" multiple hidden onChange={pickFiles} aria-label="Файлы"/>
+                <AttachmentPicker disabled={sending} onChange={pickFiles}/>
                 <textarea ref={textareaRef} aria-label="Сообщение" placeholder="Сообщение…" value={draft} maxLength={4000} rows={1}
                     onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
                         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {event.preventDefault(); send(event);}
                     }}/>
-                <button type="submit" disabled={sending || !draft.trim() && !pendingFiles.length} aria-label="Отправить сообщение">{sending ? '…' : <SendIcon/>}</button>
+                <button type="submit" disabled={sending || !draft.trim() && !pendingFiles.length} aria-label="Отправить сообщение" className={style.sendButton}>{sending ? '…' : <SendIcon/>}</button>
             </form>
         </section>
     </div>;

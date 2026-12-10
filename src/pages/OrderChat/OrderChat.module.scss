@@ -35,17 +35,17 @@
 .contactDetails { margin-top: 20px; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; p { margin: 9px 0; white-space: pre-wrap; color: var(--chat-muted); } summary { cursor: pointer; font-weight: 550; } }
 .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--chat-line); border-radius: 20px; background: var(--chat-card); overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, .12); }
 .chatHead { display: flex; align-items: center; gap: 11px; padding: 13px 18px; flex-shrink: 0; border-bottom: 1px solid var(--chat-line); }
-.peerAvatar { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(145deg, rgba(75, 141, 249, .24), rgba(51, 108, 204, .07)); color: #77a9f5; svg { width: 18px; height: 18px; } }
+.peerAvatar { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(145deg, #303848, #202632); color: #b6c4dc; box-shadow: inset 0 1px rgba(233,239,255,.06); svg { width: 21px; height: 21px; } }
 .peer { flex: 1; min-width: 0; display: grid; gap: 4px; strong { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } > span { display: flex; align-items: center; color: var(--chat-muted); font-size: 10px; } }
 .closeButton { display: flex; gap: 5px; align-items: center; border: 1px solid var(--chat-line); background: transparent; color: var(--chat-muted); border-radius: 9px; padding: 7px 9px; font: inherit; font-size: 11px; cursor: pointer; svg { width: 13px; height: 13px; } &:hover { background: rgba(115, 145, 195, .08); color: inherit; } &:disabled { opacity: .5; } }
 .quickPay { background: rgba(47, 119, 234, .12); color: #89b5fb; text-decoration: none; border-radius: 9px; padding: 9px 10px; font-size: 11px; }
 .messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg, #040509); }
 .messageFlow { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px 18px; min-height: 100%; box-sizing: border-box; &::before { content: ''; flex: 1; } }
 .day { display: flex; justify-content: center; margin: 10px 0 8px; span { border: 1px solid rgba(133, 151, 185, .07); border-radius: 20px; background: rgba(114, 139, 179, .07); color: var(--chat-muted); font-size: 10px; padding: 4px 10px; } }
-.message { align-self: flex-start; max-width: min(84%, 570px); padding: 8px 11px; border: 1px solid rgba(145, 165, 201, .08); background: var(--chat-raised); border-radius: 15px; flex-shrink: 0; overflow-wrap: anywhere; box-shadow: 0 2px 6px rgba(0, 0, 0, .06); p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.4; font-weight: 400; } }
+.message { align-self: flex-start; max-width: min(84%, 570px); padding: 8px 11px; border: 1px solid rgba(145, 165, 201, .08); background: linear-gradient(145deg, #1c1e25, #17181e); border-radius: 18px; flex-shrink: 0; overflow-wrap: anywhere; box-shadow: inset 0 1px rgba(255,255,255,.045), inset 0 -1px rgba(0,0,0,.1), 0 2px 5px rgba(0,0,0,.14); animation: chatMessageAppear .22s cubic-bezier(.2,.8,.25,1) both; p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.4; font-weight: 400; } }
 .groupStart { margin-top: 6px; }
-.groupEnd { border-bottom-left-radius: 5px; }
-.mine { align-self: flex-end; color: #fff; background: #17457f; border-color: rgba(100, 160, 255, .18); box-shadow: inset 0 1px rgba(255,255,255,.055), 0 2px 7px rgba(11, 51, 111, .13); &.groupEnd { border-bottom-left-radius: 15px; border-bottom-right-radius: 5px; } }
+.groupEnd { border-bottom-left-radius: 7px; }
+.mine { align-self: flex-end; color: #fff; background: linear-gradient(145deg, #343c52, #2b3143); border-color: rgba(179,193,221,.12); box-shadow: inset 0 1px rgba(226,234,255,.075), inset 0 -1px rgba(0,0,0,.12), 0 2px 5px rgba(0,0,0,.16); &.groupEnd { border-bottom-left-radius: 18px; border-bottom-right-radius: 7px; } }
 .messageMeta { float: right; display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; margin: 6px -2px -2px 11px; color: var(--chat-muted); font-size: 9px; line-height: 12px; svg { width: 11px; height: 11px; } .mine & { color: rgba(220, 236, 255, .65); } }
 .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 16px; gap: 12px; strong { font-size: 14px; font-weight: 550; } p { font-size: 12px; line-height: 1.6; color: var(--chat-muted); margin: 0; max-width: 250px; } }
 .emptyIcon { width: 48px; height: 48px; padding: 13px; border: 1px solid var(--chat-line); border-radius: 17px; background: rgba(82, 133, 213, .07); color: #77a9f5; box-sizing: border-box; }
@@ -70,7 +70,7 @@
   .positions > div { display: flex; justify-content: space-between; gap: 18px; strong { white-space: nowrap; } }
   .chat { flex: 1; border: 0; border-radius: 0; box-shadow: none; background: var(--chat-card); }
   .chatHead { min-height: 46px; padding: 7px 16px; gap: 8px; }
-  .peerAvatar { width: 27px; height: 27px; border-radius: 9px; svg { width: 15px; height: 15px; } }
+  .peerAvatar { width: 30px; height: 30px; border-radius: 10px; svg { width: 19px; height: 19px; } }
   .peer { strong { font-size: 12px; } > span { display: none; } }
   .closeButton { font-size: 10px; padding: 6px 8px; }
   .messageFlow { padding: 8px 12px 13px; }
@@ -87,7 +87,7 @@
 .withAttachments { padding: 6px; p { padding: 0 4px; } }
 .attachmentDrafts { display: flex; flex-shrink: 0; gap: 8px; overflow-x: auto; padding: 8px 12px 0; background: var(--chat-card); }
 .attachmentDraft { display: flex; align-items: center; flex: 0 0 185px; min-width: 0; gap: 8px; padding: 7px; border: 1px solid var(--chat-line); border-radius: 10px; background: var(--chat-raised); > img { flex-shrink: 0; width: 32px; height: 32px; border-radius: 6px; object-fit: cover; } > svg { flex-shrink: 0; width: 27px; height: 27px; color: var(--chat-muted); } > span { flex: 1; display: grid; gap: 4px; min-width: 0; strong { font-size: 10px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } small { font-size: 9px; color: var(--chat-muted); } } > button { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; padding: 3px; border: 0; border-radius: 5px; background: transparent; color: var(--chat-muted); cursor: pointer; svg { width: 14px; height: 14px; } &:disabled { opacity: .4; } } }
-.attachControl { position: relative; flex-shrink: 0; }
-.composer .attachButton { padding: 9px; background: transparent; color: var(--chat-muted); border-radius: 10px; box-shadow: none; svg { width: 21px; height: 21px; } &:hover, &[aria-expanded=true] { color: #b7c8e3; background: rgba(130,150,185,.07); } &:disabled { background: transparent; opacity: .4; } }
-.attachmentMenu { position: absolute; z-index: 8; bottom: calc(100% + 13px); left: 0; width: 185px; padding: 5px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: #14161b; box-shadow: 0 12px 36px rgba(0,0,0,.55); }
-.composer .attachmentMenu button { display: flex; align-items: center; gap: 10px; width: 100%; height: auto; border-radius: 8px; background: transparent; box-shadow: none; padding: 10px; color: #e5e9f0; font: inherit; font-size: 12px; text-align: left; svg { width: 18px; height: 18px; color: #8dacca; } &:hover, &:focus-visible { background: rgba(130,155,190,.09); } }
+
+.composer .sendButton { background: linear-gradient(145deg, #536580, #3e506c); box-shadow: inset 0 1px rgba(228,236,255,.15), 0 3px 9px rgba(0,0,0,.18); transition: transform .18s, filter .18s, background .18s; padding: 8px; svg { width: 23px; height: 23px; transform: translate(-1px,1px); } &:hover:not(:disabled) { filter: brightness(1.12); } &:active:not(:disabled) { transform: scale(.91); } &:disabled { background: #171b24; color: #858fa0; box-shadow: inset 0 1px rgba(255,255,255,.025); } }
+@keyframes chatMessageAppear { from { opacity: .35; transform: translateY(4px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .message { animation: none; } .composer .sendButton { transition: none; } }

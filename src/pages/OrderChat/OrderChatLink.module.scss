@@ -1,0 +1,5 @@
+.link { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 47px; padding: 9px 12px; border: 1px solid rgba(165,177,204,.12); border-radius: 13px; background: linear-gradient(120deg, rgba(114,134,173,.075), rgba(114,134,173,.025)); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background .18s, border-color .18s, transform .18s; strong { flex: 1; font-size: 12px; font-weight: 550; } &:hover { border-color: rgba(165,177,204,.24); background: rgba(114,134,173,.09); } &:active { transform: scale(.985); } }
+.icon { display: grid; place-items: center; flex-shrink: 0; width: 27px; height: 27px; border-radius: 9px; color: #bdc9df; background: rgba(151,168,202,.07); svg { width: 18px; height: 18px; } }
+.active { display: inline-flex; align-items: center; gap: 2px; padding: 5px 7px 5px 0; border-radius: 20px; background: rgba(232,60,83,.065); color: #e88b97; font-size: 9px; }
+.arrow { width: 14px; height: 14px; flex-shrink: 0; color: #7c879b; transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .link { transition: none; } }

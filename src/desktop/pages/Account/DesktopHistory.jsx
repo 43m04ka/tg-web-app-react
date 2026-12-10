@@ -1,4 +1,4 @@
-import ChatIndicator from '../../../shared/ui/ChatIndicator/ChatIndicator';
+import OrderChatLink from '../../../pages/OrderChat/OrderChatLink';
 import {useActiveChatIds} from '../../../shared/hooks/useChatActivity';
 import React, {useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
@@ -147,10 +147,7 @@ export default function DesktopHistory() {
                                         ))}
                                     </ul>
                                 ) : null}
-
-                                <button type="button" className={style.pay} onClick={() => navigate(`/orders/${order.id}`)}>
-                                    {activeChats.includes(order.id) ? <ChatIndicator/> : null}Открыть заказ и чат
-                                </button>
+                                <OrderChatLink orderId={order.id} active={activeChats.includes(order.id)}/>
                                 <OrderCodes codes={order.codes} compact/>
                                 {order.canReview ? <button type="button" className={style.pay} onClick={() => navigate('/reviews/write')}>Оставить отзыв</button> : null}
                                 {order.reviewId ? <span>✓ Отзыв оставлен</span> : null}

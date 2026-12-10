@@ -12,6 +12,10 @@ export function SendIcon(props) {
     return <svg viewBox="0 0 24 24" fill="none" {...props}><path d="M20.5 3.8 3.6 10.5c-1.1.4-1.1 1.1-.1 1.4l4.3 1.4 10-6.3c.5-.3.9-.1.5.3L10.2 15l6.4 4.7c.8.6 1.4.3 1.6-.7l3-14c.2-1.2-.3-1.6-.7-1.2Z" fill="currentColor"/></svg>;
 }
 
+export function ReplyIcon(props) {
+    return <svg viewBox="0 0 24 24" fill="currentColor" {...props}><path d="M10 5 3 11l7 6v-4c5-.4 8.2 1.1 11 5-.6-7.5-4.2-10.1-11-9.5V5Z"/></svg>;
+}
+
 export function ExpandInputIcon(props) {
     return <svg viewBox="0 0 24 24" fill="none" {...props}><path d="M9 4H6a2 2 0 0 0-2 2v3m11-5h3a2 2 0 0 1 2 2v3M4 15v3a2 2 0 0 0 2 2h3m6 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>;
 }

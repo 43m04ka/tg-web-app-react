@@ -2,12 +2,12 @@
   display: contents;
 
   .trigger {
-    grid-column: 1;
-    grid-row: 1;
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
     justify-self: start;
     align-self: end;
     z-index: 2;
-    position: relative;
+    position: absolute;
     left: 6px;
     bottom: 6px;
     width: var(--chat-control-size, 32px);
@@ -17,7 +17,7 @@
     background: #303238;
     color: #d7d8dc;
     box-shadow: none;
-    transition: left .25s cubic-bezier(.2,.8,.2,1), transform .25s cubic-bezier(.2,.8,.2,1), color .18s;
+    transition: left .19s ease-out, transform .19s ease-out, color .16s;
     > span { position: absolute; inset: 6px; display: grid; place-items: center; transition: transform .22s, opacity .18s; }
     svg { width: 20px; height: 20px; }
     .cross { opacity: 0; transform: rotate(-90deg) scale(.5); }

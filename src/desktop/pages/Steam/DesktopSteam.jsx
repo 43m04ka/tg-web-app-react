@@ -278,7 +278,7 @@ export default function DesktopSteam() {
                             ) : null}
                         </section>
 
-                        <RequiredPhoneContact contact={orderContact} isTouched={isTouched}/>
+                        <RequiredPhoneContact contact={orderContact} isTouched={isTouched} className={style.contactStep}/>
 
                         <section className={style.step}>
                             <div className={style.stepHead}>

@@ -126,7 +126,7 @@ export default function TopBar({onSearchOpenChange}) {
             <div className={style.inner}>
                 <div className={style.lead} data-hidden={isFocusMode ? '' : undefined}>
                     <div className={style.backSlot} data-hidden={showBack ? undefined : ''}>
-                        <BackLink to="/" label="Назад" className={style.back}/>
+                        <BackLink to={/^\/orders\/[^/]+$/.test(pathname) ? '/history' : '/'} direct={/^\/orders\/[^/]+$/.test(pathname)} label="Назад" className={style.back}/>
                     </div>
 
                     <RouteLink to="/" className={style.logo} onOpen={openHome} aria-label="Главная">

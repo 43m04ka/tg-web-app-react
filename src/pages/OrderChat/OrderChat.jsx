@@ -6,7 +6,7 @@ import {useSessionStore} from '../../store/useSessionStore';
 import OrderCodes from '../../shared/ui/OrderCodes/OrderCodes';
 import ChatIndicator from '../../shared/ui/ChatIndicator/ChatIndicator';
 import {formatMoney, statusOf} from '../Account/orderStatus';
-import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon, FileIcon, CloseIcon, ExpandInputIcon, CollapseInputIcon} from './ChatIcons';
+import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon, FileIcon, CloseIcon, ExpandInputIcon, CollapseInputIcon, ReplyIcon} from './ChatIcons';
 import {useChatViewport} from './useChatViewport';
 import ChatAttachment, {fileSize} from './ChatAttachment';
 import AttachmentPicker from './AttachmentPicker';
@@ -20,6 +20,7 @@ export const mergeMessages = (previous, incoming) => [...new Map([...previous, .
 
 const messageKey = () => window.crypto?.randomUUID?.() || `chat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 const timeOf = (value) => new Date(value).toLocaleString('ru-RU', {hour: '2-digit', minute: '2-digit'});
+const excerpt = (message) => Array.from(message.text || message.attachments?.map((file) => file.name).join(', ') || 'Вложение').slice(0, 180).join('');
 
 export function OrderConversation({orderId, admin = false, onChange, onBack, backLabel = 'Мои заказы'}) {
     const [data, setData] = useState(null);
@@ -29,6 +30,11 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const [stacked, setStacked] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [canExpand, setCanExpand] = useState(false);
+    const [replyTarget, setReplyTarget] = useState(null);
+    const [highlighted, setHighlighted] = useState(null);
+    const highlightTimer = useRef(null);
+    const shrinkTimer = useRef(null);
+    const jumpBusy = useRef(false);
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
     const [pendingFiles, setPendingFiles] = useState([]);
@@ -54,6 +60,9 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const textEdges = useScrollEdges(textareaRef, 'y', draft, ready);
     const draftEdges = useScrollEdges(draftsRef, 'x', pendingFiles.length, pendingFiles.length > 0);
     const updateTextEdges = textEdges.update;
+    const messageEdges = useScrollEdges(scrollRef, 'y', messages, ready);
+
+    useEffect(() => () => {clearTimeout(highlightTimer.current); clearTimeout(shrinkTimer.current);}, []);
 
     useEffect(() => () => {
         for (const item of pendingRef.current) if (item.preview) URL.revokeObjectURL(item.preview);
@@ -159,31 +168,68 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         finally {if (alive.current) setHistoryBusy(false);}
     };
 
+    const jumpToMessage = async (id) => {
+        if (jumpBusy.current) return;
+        jumpBusy.current = true;
+        bottomRef.current = false;
+        try {
+            let before = messages[0]?.id;
+            while (alive.current && !scrollRef.current?.querySelector(`[data-message-id="${id}"]`) && before > id) {
+                const result = await chatRequest(`/${orderId}`, {admin, signal: controller.current.signal, query: {beforeId: before}});
+                if (!alive.current) return;
+                setMessages((previous) => mergeMessages(previous, result.messages));
+                setHasOlder(result.hasOlder);
+                const next = result.messages[0]?.id;
+                if (!next || next >= before) break;
+                before = next;
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+            }
+            requestAnimationFrame(() => {
+                const node = scrollRef.current?.querySelector(`[data-message-id="${id}"]`);
+                if (!node) return;
+                node.scrollIntoView({block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+                clearTimeout(highlightTimer.current);
+                setHighlighted(id);
+                highlightTimer.current = setTimeout(() => setHighlighted(null), 1800);
+            });
+        } catch (failure) {if (alive.current) setComposeError(failure.message);}
+        finally {jumpBusy.current = false;}
+    };
+
     const send = async (event) => {
         event.preventDefault();
         const text = draft.trim();
         const files = pendingRef.current.slice();
         const filesKey = files.map((item) => item.key).join('|');
+        const replyToId = replyTarget?.id || null;
         if ((!text && !files.length) || text.length > 4000 || sendingRef.current) return;
         sendingRef.current = true;
         setSending(true);
         setComposeError('');
-        if (sendKey.current?.text !== text || sendKey.current?.filesKey !== filesKey) sendKey.current = {text, filesKey, key: messageKey()};
+        if (sendKey.current?.text !== text || sendKey.current?.filesKey !== filesKey || sendKey.current?.replyToId !== replyToId) sendKey.current = {text, filesKey, replyToId, key: messageKey()};
         try {
             let form;
             if (files.length) {
                 form = new FormData();
                 form.append('text', text); form.append('clientKey', sendKey.current.key);
+                if (replyToId) form.append('replyToId', String(replyToId));
                 for (const item of files) form.append('files', item.file, item.file.name);
             }
             const result = await chatRequest(`/${orderId}/messages`, {admin, method: 'POST', signal: controller.current.signal,
-                form, body: form ? undefined : {text, clientKey: sendKey.current.key}});
+                form, body: form ? undefined : {text, clientKey: sendKey.current.key, replyToId}});
             if (!alive.current) return;
             bottomRef.current = true;
             setMessages((previous) => mergeMessages(previous, [result.message]));
             setData((previous) => ({...previous, closed: false,
                 order: {...previous.order, chatEnabled: true, chatClosed: false, chatActive: true}}));
             setDraft((current) => current.trim() === text ? '' : current);
+            setReplyTarget((current) => current?.id === replyToId ? null : current);
+            setExpanded(false);
+            if (textareaRef.current?.form) {
+                textareaRef.current.form.dataset.shrink = 'true';
+                clearTimeout(shrinkTimer.current);
+                shrinkTimer.current = setTimeout(() => {if (textareaRef.current?.form) textareaRef.current.form.dataset.shrink = 'false';}, 160);
+            }
             for (const item of files) if (item.preview) URL.revokeObjectURL(item.preview);
             pendingRef.current = pendingRef.current.filter((entry) => !files.some((item) => item.key === entry.key));
             setPendingFiles(pendingRef.current);
@@ -232,21 +278,21 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         form.style.setProperty('--chat-control-inset', `${controls[1]}px`);
         form.style.setProperty('--chat-control-step', `${controls[2]}px`);
         setCanExpand(expanded || naturalHeight >= 126);
-        node.style.height = '0px';
         const desired = expanded ? (window.visualViewport?.height || window.innerHeight) * 2 / 3 - 2 : naturalHeight;
         const height = expanded ? Math.max(86, Math.min(desired, available - 2)) : naturalHeight;
-        node.style.height = `${height}px`;
+        form.style.setProperty('--input-target-height', `${height + 2}px`);
         node.style.overflowY = node.scrollHeight > height ? 'auto' : 'hidden';
         updateTextEdges();
         if (bottomRef.current && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }, [updateTextEdges, expanded]);
 
-    useLayoutEffect(resizeInput, [draft, ready, stacked, pendingFiles.length, error, composeError, resizeInput]);
+    useLayoutEffect(resizeInput, [draft, ready, stacked, pendingFiles.length, replyTarget, error, composeError, resizeInput]);
     useEffect(() => {
         const node = textareaRef.current;
         if (!node || !ready || typeof ResizeObserver === 'undefined') return undefined;
         const observer = new ResizeObserver(resizeInput);
-        observer.observe(node.form);
+        const panel = node.form.querySelector('[role="menu"]');
+        if (panel) observer.observe(panel);
         if (scrollRef.current?.parentElement) observer.observe(scrollRef.current.parentElement);
         return () => observer.disconnect();
     }, [ready, resizeInput]);
@@ -267,7 +313,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const mine = admin ? 'manager' : 'customer';
     const peer = admin ? order.customer?.label || order.email || `Пользователь №${order.userId}` : 'Менеджер Геймворд';
     const platformIcon = regionIcon({type: order.pageType || (order.type === 'steam_topup' ? 'steam' : null)});
-    return <div className={style.conversation}>
+    return <div className={style.conversation} data-customer={!admin}>
         <header className={style.workspaceHead}>
             <button type="button" className={style.back} onClick={onBack} aria-label={backLabel}><BackIcon/><span>{backLabel}</span></button>
             <div className={style.workspaceTitle}><strong>Заказ №{order.id}</strong><span>{order.pageTitle || status.label}</span></div>
@@ -297,7 +343,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
                 {order.status === 'awaiting_payment' && order.paymentUrl && !admin ? <a className={style.quickPay} href={order.paymentUrl} target="_blank" rel="noreferrer">Оплатить заказ</a> : null}
                 {admin && !data.closed ? <button type="button" className={style.closeButton} disabled={closing} onClick={close} aria-label="Закрыть общение"><CheckIcon/>{closing ? 'Закрываем…' : 'Закрыть'}</button> : null}
             </header>
-            <div className={style.messages} ref={scrollRef} role="log" aria-label="Сообщения"
+            <div className={style.messages} ref={scrollRef} role="log" aria-label="Сообщения" data-before={messageEdges.before} data-after={messageEdges.after}
                 onScroll={(event) => {const node = event.currentTarget; bottomRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < 70;}}>
                 <div className={style.messageFlow}>
                     {hasOlder ? <button type="button" className={style.older} disabled={historyBusy} onClick={loadOlder}>{historyBusy ? 'Загружаем…' : 'Более ранние сообщения'}</button> : null}
@@ -316,7 +362,14 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
                         const meta = <span className={style.messageMeta}><time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>{message.sender === mine ? <CheckIcon aria-hidden="true"/> : null}</span>;
                         return <React.Fragment key={message.id}>
                             {newDay ? <div className={style.day}><span>{dayLabel}</span></div> : null}
-                            <article data-message-id={message.id} className={`${style.message} ${message.sender === mine ? style.mine : ''} ${groupStart ? style.groupStart : ''} ${groupEnd ? style.groupEnd : ''} ${message.attachments?.length ? style.withAttachments : ''}`}>
+                            <article data-message-id={message.id} data-highlight={highlighted === message.id} className={`${style.message} ${message.sender === mine ? style.mine : ''} ${groupStart ? style.groupStart : ''} ${groupEnd ? style.groupEnd : ''} ${message.attachments?.length ? style.withAttachments : ''}`}>
+                                <button type="button" className={style.replyButton} aria-label={`Ответить на сообщение ${message.id}`} onClick={() => {
+                                    setReplyTarget({id: message.id, sender: message.sender, text: excerpt(message)});
+                                    requestAnimationFrame(() => textareaRef.current?.focus({preventScroll: true}));
+                                }}><ReplyIcon/></button>
+                                {message.replyTo ? <button type="button" className={style.quote} aria-label={`Перейти к сообщению ${message.replyTo.id}`} onClick={() => jumpToMessage(message.replyTo.id)}>
+                                    <strong>{message.replyTo.sender === mine ? 'Вы' : admin ? 'Покупатель' : 'Менеджер'}</strong><span>{message.replyTo.text}</span>
+                                </button> : null}
                                 {media.length ? <div className={`${style.attachments} ${media.length > 1 ? style.gallery : ''}`} data-count={media.length}>
                                     {media.map((item) => <ChatAttachment key={item.id} file={item} orderId={orderId} admin={admin} onLoad={mediaLoaded} compact={media.length > 1}/>)}
                                 </div> : null}
@@ -330,6 +383,10 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
             </div>
             {data.closed ? <p className={style.closedNote}>Общение закрыто. Новое сообщение снова откроет общение.</p> : null}
             {error || composeError ? <p className={style.error} role="alert">{composeError || error}</p> : null}
+            {replyTarget ? <div className={style.replyDraft} role="region" aria-label="Ответ на сообщение">
+                <button type="button" className={style.replyPreview} onClick={() => jumpToMessage(replyTarget.id)}><ReplyIcon/><span><strong>Ответ {replyTarget.sender === mine ? 'на ваше сообщение' : admin ? 'покупателю' : 'менеджеру'}</strong><small>{replyTarget.text}</small></span></button>
+                <button type="button" className={style.cancelReply} aria-label="Отменить ответ" onClick={() => setReplyTarget(null)}><CloseIcon/></button>
+            </div> : null}
             {pendingFiles.length ? <div className={style.attachmentTray}><div ref={draftsRef} className={style.attachmentDrafts} aria-label="Выбранные вложения" data-before={draftEdges.before} data-after={draftEdges.after}>
                 {pendingFiles.map((item) => <div key={item.key} className={style.attachmentDraft}>
                     {item.preview ? (item.file.type.startsWith('video/') ? <video src={item.preview} muted playsInline preload="metadata"/> : <img src={item.preview} alt=""/>) : <FileIcon/>}

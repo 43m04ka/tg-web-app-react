@@ -4,14 +4,14 @@ import {CONTACT_CHANNELS, findChannel, isContactValid} from './cartModel';
 import {CHANNEL_ICONS} from './ContactIcons';
 import baseStyle from './Basket.module.scss';
 
-export default function ContactField({channel, value, isTouched, onChannel, onChange, hideChannels = false, allowedChannels, styles = baseStyle}) {
+export default function ContactField({channel, value, isTouched, onChannel, onChange, hideChannels = false, allowedChannels, layout = 'auto', styles = baseStyle}) {
     const style = styles;
     const active = findChannel(channel);
     const isValid = isContactValid(active.key, value);
     const isBad = isTouched && !isValid;
 
     return (
-        <div className={style.contact}>
+        <div className={style.contact} data-contact-layout={layout}>
             {!hideChannels ? <div className={style.channels} role="tablist">
                 {CONTACT_CHANNELS.filter((option) => !allowedChannels || allowedChannels.includes(option.key)).map((option) => {
                     const Icon = CHANNEL_ICONS[option.key];

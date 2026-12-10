@@ -1831,3 +1831,8 @@
     transition: none;
   }
 }
+
+.contact { container-type: inline-size; }
+.channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.channel { min-width: 0; justify-content: center; }
+@container (min-width: 520px) { .contact:not([data-contact-layout="compact"]) .channels { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

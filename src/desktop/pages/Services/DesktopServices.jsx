@@ -477,7 +477,7 @@ export default function DesktopServices() {
                         <span className={style.pickValue}>{offer?.denomination || 'Выберите номинал'}</span>
                     </div>
 
-                    <RequiredPhoneContact contact={orderContact} isTouched={isTouched}/>
+                    <RequiredPhoneContact contact={orderContact} isTouched={isTouched} layout="compact"/>
 
                     <label className={style.field}>
                         <span className={style.fieldLabel}>E-mail для чека</span>

@@ -416,7 +416,8 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
                 <textarea ref={measureRef} className={style.measure} aria-hidden="true" tabIndex={-1} readOnly/>
                 <div className={style.inputSurface}><textarea ref={textareaRef} id={`order-composer-${orderId}`} className={style.textInput} data-before={textEdges.before} data-after={textEdges.after} aria-label="Сообщение" placeholder="Сообщение…" value={draft} maxLength={4000} rows={1}
                     onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
-                        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {event.preventDefault(); send(event);}
+                        if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing
+                            && (document.documentElement.dataset.view === 'desktop' || event.ctrlKey || event.metaKey)) {event.preventDefault(); send(event);}
                     }}/></div>
                 <button type="submit" disabled={sending || !draft.trim() && !pendingFiles.length} aria-label="Отправить сообщение" className={style.sendButton}>{sending ? '…' : <SendIcon/>}</button>
                 {canExpand ? <button type="button" className={style.expandButton} aria-label={expanded ? 'Свернуть поле ввода' : 'Развернуть поле ввода'} aria-expanded={expanded} aria-controls={`order-composer-${orderId}`}

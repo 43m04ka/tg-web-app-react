@@ -17,12 +17,12 @@
     background: #303238;
     color: #d7d8dc;
     box-shadow: none;
-    transition: left .19s ease-out, transform .19s ease-out, color .16s;
+    transition: left .19s ease-out, bottom .19s ease-out, transform .12s, color .16s;
     > span { position: absolute; inset: 6px; display: grid; place-items: center; transition: transform .22s, opacity .18s; }
     svg { width: 20px; height: 20px; }
     .cross { opacity: 0; transform: rotate(-90deg) scale(.5); }
     &[data-open=true] { .clip { opacity: 0; transform: rotate(90deg) scale(.5); } .cross { opacity: 1; transform: rotate(0) scale(1); } }
-    &[data-stacked=true] { left: calc(100% - var(--chat-control-size, 32px) - var(--chat-control-inset, 8px)); bottom: var(--chat-control-inset, 8px); transform: translateY(calc(-1 * var(--chat-control-step, 40px))); }
+    &[data-stacked=true] { left: calc(100% - var(--chat-control-size, 32px) - var(--chat-control-inset, 8px)); bottom: calc(var(--chat-control-inset, 8px) + var(--chat-control-step, 40px)); }
     &:hover { color: #fff; background: #3a3c42; }
     &:disabled { opacity: .4; }
   }

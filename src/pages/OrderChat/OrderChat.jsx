@@ -6,12 +6,14 @@ import {useSessionStore} from '../../store/useSessionStore';
 import OrderCodes from '../../shared/ui/OrderCodes/OrderCodes';
 import ChatIndicator from '../../shared/ui/ChatIndicator/ChatIndicator';
 import {formatMoney, statusOf} from '../Account/orderStatus';
-import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon, FileIcon, CloseIcon} from './ChatIcons';
+import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon, FileIcon, CloseIcon, ExpandInputIcon, CollapseInputIcon} from './ChatIcons';
 import {useChatViewport} from './useChatViewport';
 import ChatAttachment, {fileSize} from './ChatAttachment';
 import AttachmentPicker from './AttachmentPicker';
 import style from './OrderChat.module.scss';
 import ManagerPresence from './ManagerPresence';
+import {useScrollEdges} from './useScrollEdges';
+import {regionIcon} from '../../shared/lib/region';
 
 export const mergeMessages = (previous, incoming) => [...new Map([...previous, ...incoming]
     .map((message) => [message.id, message])).values()].sort((a, b) => a.id - b.id);
@@ -25,6 +27,8 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const textareaRef = useRef(null);
     const measureRef = useRef(null);
     const [stacked, setStacked] = useState(false);
+    const [expanded, setExpanded] = useState(false);
+    const [canExpand, setCanExpand] = useState(false);
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
     const [pendingFiles, setPendingFiles] = useState([]);
@@ -46,6 +50,10 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const changeRef = useRef(onChange);
     changeRef.current = onChange;
     const ready = Boolean(data);
+    const draftsRef = useRef(null);
+    const textEdges = useScrollEdges(textareaRef, 'y', draft, ready);
+    const draftEdges = useScrollEdges(draftsRef, 'x', pendingFiles.length, pendingFiles.length > 0);
+    const updateTextEdges = textEdges.update;
 
     useEffect(() => () => {
         for (const item of pendingRef.current) if (item.preview) URL.revokeObjectURL(item.preview);
@@ -207,17 +215,41 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         measure.style.width = `${node.getBoundingClientRect().width}px`;
         measure.value = node.value;
         measure.style.height = '0px';
-        const nextStacked = measure.scrollHeight > 70;
+        const nextStacked = expanded || measure.scrollHeight > 62;
         setStacked(nextStacked);
+        const naturalHeight = measure.scrollHeight > 62 ? Math.min(146, measure.scrollHeight + 4) : Math.max(42, measure.scrollHeight);
+        const chat = scrollRef.current?.parentElement;
+        const form = node.form;
+        const formStyle = getComputedStyle(form);
+        const padding = parseFloat(formStyle.paddingTop) + parseFloat(formStyle.paddingBottom);
+        if (chat) chat.style.setProperty('--chat-preview-height', chat.clientHeight < 450 ? '40px' : '76px');
+        const otherHeight = chat ? [...chat.children].filter((child) => child !== form && child !== scrollRef.current)
+            .reduce((sum, child) => sum + child.getBoundingClientRect().height, 0) : 0;
+        const panelHeight = form.querySelector('[role="menu"]')?.getBoundingClientRect().height || 0;
+        const available = chat ? Math.max(88, chat.clientHeight - otherHeight - padding - panelHeight - 40) : 500;
+        const controls = expanded && available < 128 ? (available < 108 ? [24, 4, 28] : [28, 6, 34]) : [32, 8, 40];
+        form.style.setProperty('--chat-control-size', `${controls[0]}px`);
+        form.style.setProperty('--chat-control-inset', `${controls[1]}px`);
+        form.style.setProperty('--chat-control-step', `${controls[2]}px`);
+        setCanExpand(expanded || naturalHeight >= 126);
         node.style.height = '0px';
-        const limit = Math.max(82, Math.min(102, (window.visualViewport?.height || window.innerHeight) * .28));
-        const height = Math.min(limit, Math.max(nextStacked ? 82 : 42, node.scrollHeight + 2));
+        const desired = expanded ? (window.visualViewport?.height || window.innerHeight) * 2 / 3 - 2 : naturalHeight;
+        const height = expanded ? Math.max(86, Math.min(desired, available - 2)) : naturalHeight;
         node.style.height = `${height}px`;
         node.style.overflowY = node.scrollHeight > height ? 'auto' : 'hidden';
+        updateTextEdges();
         if (bottomRef.current && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }, []);
+    }, [updateTextEdges, expanded]);
 
-    useLayoutEffect(resizeInput, [draft, ready, stacked, resizeInput]);
+    useLayoutEffect(resizeInput, [draft, ready, stacked, pendingFiles.length, error, composeError, resizeInput]);
+    useEffect(() => {
+        const node = textareaRef.current;
+        if (!node || !ready || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(resizeInput);
+        observer.observe(node.form);
+        if (scrollRef.current?.parentElement) observer.observe(scrollRef.current.parentElement);
+        return () => observer.disconnect();
+    }, [ready, resizeInput]);
     useEffect(() => {
         window.addEventListener('resize', resizeInput);
         window.visualViewport?.addEventListener('resize', resizeInput);
@@ -234,6 +266,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const status = statusOf(order);
     const mine = admin ? 'manager' : 'customer';
     const peer = admin ? order.customer?.label || order.email || `Пользователь №${order.userId}` : 'Менеджер Геймворд';
+    const platformIcon = regionIcon({type: order.pageType || (order.type === 'steam_topup' ? 'steam' : null)});
     return <div className={style.conversation}>
         <header className={style.workspaceHead}>
             <button type="button" className={style.back} onClick={onBack} aria-label={backLabel}><BackIcon/><span>{backLabel}</span></button>
@@ -244,7 +277,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         {summaryOpen ? <button type="button" className={style.summaryShade} aria-label="Скрыть состав заказа" onClick={() => setSummaryOpen(false)}/> : null}
         <section id={`order-summary-${order.id}`} aria-label="Состав заказа" className={`${style.summary} ${summaryOpen ? style.summaryOpen : ''}`}>
             <div className={style.orderHeading}><span>Заказ №{order.id}</span><span className={style.status}>{status.label}</span></div>
-            <div className={style.summaryBrand}><span className={style.brandMark}>{order.type === 'steam_topup' ? 'S' : 'GW'}</span><h1>{order.pageTitle || 'Ваш заказ'}</h1></div>
+            <div className={style.summaryBrand}><span className={style.brandMark}>{platformIcon ? <img src={platformIcon} alt=""/> : <BubbleIcon/>}</span><h1>{order.pageTitle || 'Ваш заказ'}</h1></div>
             <div className={style.positions}>{data.positions?.map((position) => <div key={position.id}>
                 <span>{position.name}{position.quantity > 1 ? ` × ${position.quantity}` : ''}</span><strong>{formatMoney(position.sum)}</strong>
             </div>)}</div>
@@ -289,7 +322,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
                                 </div> : null}
                                 {message.text ? <p><span>{message.text}</span>{!files.length ? meta : null}</p> : null}
                                 {files.length ? <div className={style.documents}>{files.map((item) => <ChatAttachment key={item.id} file={item} orderId={orderId} admin={admin} onLoad={mediaLoaded}/>)}</div> : null}
-                                {!message.text || files.length ? <p className={style.onlyMeta}>{meta}</p> : null}
+                                {!message.text || files.length ? <p className={files.length ? style.attachmentFooter : style.onlyMeta}>{meta}</p> : null}
                             </article>
                         </React.Fragment>;
                     })}
@@ -297,21 +330,23 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
             </div>
             {data.closed ? <p className={style.closedNote}>Общение закрыто. Новое сообщение снова откроет общение.</p> : null}
             {error || composeError ? <p className={style.error} role="alert">{composeError || error}</p> : null}
-            {pendingFiles.length ? <div className={style.attachmentDrafts} aria-label="Выбранные вложения">
+            {pendingFiles.length ? <div className={style.attachmentTray}><div ref={draftsRef} className={style.attachmentDrafts} aria-label="Выбранные вложения" data-before={draftEdges.before} data-after={draftEdges.after}>
                 {pendingFiles.map((item) => <div key={item.key} className={style.attachmentDraft}>
                     {item.preview ? (item.file.type.startsWith('video/') ? <video src={item.preview} muted playsInline preload="metadata"/> : <img src={item.preview} alt=""/>) : <FileIcon/>}
                     <span><strong>{item.file.name}</strong><small>{fileSize(item.file.size)}</small></span>
                     <button type="button" disabled={sending} aria-label={`Убрать из сообщения ${item.file.name}`} onClick={() => discardFile(item.key)}><CloseIcon/></button>
                 </div>)}
-            </div> : null}
-            <form className={style.composer} data-stacked={stacked} onSubmit={send}>
+            </div></div> : null}
+            <form className={style.composer} data-stacked={stacked} data-expanded={expanded} onSubmit={send}>
                 <AttachmentPicker stacked={stacked} disabled={sending} onChange={pickFiles}/>
                 <textarea ref={measureRef} className={style.measure} aria-hidden="true" tabIndex={-1} readOnly/>
-                <textarea ref={textareaRef} aria-label="Сообщение" placeholder="Сообщение…" value={draft} maxLength={4000} rows={1}
+                <div className={style.inputSurface}><textarea ref={textareaRef} id={`order-composer-${orderId}`} className={style.textInput} data-before={textEdges.before} data-after={textEdges.after} aria-label="Сообщение" placeholder="Сообщение…" value={draft} maxLength={4000} rows={1}
                     onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
                         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {event.preventDefault(); send(event);}
-                    }}/>
+                    }}/></div>
                 <button type="submit" disabled={sending || !draft.trim() && !pendingFiles.length} aria-label="Отправить сообщение" className={style.sendButton}>{sending ? '…' : <SendIcon/>}</button>
+                {canExpand ? <button type="button" className={style.expandButton} aria-label={expanded ? 'Свернуть поле ввода' : 'Развернуть поле ввода'} aria-expanded={expanded} aria-controls={`order-composer-${orderId}`}
+                    onClick={() => {setExpanded((value) => !value); requestAnimationFrame(() => textareaRef.current?.focus({preventScroll: true}));}}>{expanded ? <CollapseInputIcon/> : <ExpandInputIcon/>}</button> : null}
             </form>
         </section>
     </div>;

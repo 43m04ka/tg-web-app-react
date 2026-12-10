@@ -12,6 +12,14 @@ export function SendIcon(props) {
     return <svg viewBox="0 0 24 24" fill="none" {...props}><path d="M20.5 3.8 3.6 10.5c-1.1.4-1.1 1.1-.1 1.4l4.3 1.4 10-6.3c.5-.3.9-.1.5.3L10.2 15l6.4 4.7c.8.6 1.4.3 1.6-.7l3-14c.2-1.2-.3-1.6-.7-1.2Z" fill="currentColor"/></svg>;
 }
 
+export function ExpandInputIcon(props) {
+    return <svg viewBox="0 0 24 24" fill="none" {...props}><path d="M9 4H6a2 2 0 0 0-2 2v3m11-5h3a2 2 0 0 1 2 2v3M4 15v3a2 2 0 0 0 2 2h3m6 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>;
+}
+
+export function CollapseInputIcon(props) {
+    return <svg viewBox="0 0 24 24" fill="none" {...props}><path d="m4 4 6 6m0-5v5H5m15 10-6-6m0 5v-5h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
 export function BubbleIcon(props) {
     return <svg viewBox="0 0 24 24" fill="none" {...props}><path d="M6.5 4h11A3.5 3.5 0 0 1 21 7.5v7a3.5 3.5 0 0 1-3.5 3.5H10l-5.5 3v-4A3.5 3.5 0 0 1 3 14.5v-7A3.5 3.5 0 0 1 6.5 4Z" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/><g fill="currentColor"><circle cx="8" cy="11" r="1.1"/><circle cx="12" cy="11" r="1.1"/><circle cx="16" cy="11" r="1.1"/></g></svg>;
 }

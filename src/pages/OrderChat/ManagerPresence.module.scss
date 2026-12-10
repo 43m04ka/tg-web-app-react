@@ -1,3 +1,2 @@
-.presence { display: grid; gap: 4px; font-size: 10px; color: var(--chat-muted, #92949c); }
+.presence { display: flex; min-width: 0; font-size: 10px; line-height: 1.4; white-space: nowrap; color: var(--chat-muted, #92949c); }
 .state { display: inline-flex; align-items: center; gap: 5px; i { width: 5px; height: 5px; border-radius: 50%; background: #747b89; } &[data-online=true] { color: #82b99a; i { background: #70b58e; } } }
-.hours { display: block; font-size: 9px; line-height: 1.4; color: var(--chat-muted, #92949c); }

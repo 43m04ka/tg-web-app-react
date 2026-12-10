@@ -22,11 +22,11 @@ const messageKey = () => window.crypto?.randomUUID?.() || `chat_${Date.now()}_${
 const timeOf = (value) => new Date(value).toLocaleString('ru-RU', {hour: '2-digit', minute: '2-digit'});
 const excerpt = (message) => Array.from(message.text || message.attachments?.map((file) => file.name).join(', ') || 'Вложение').slice(0, 180).join('');
 
-function ReplyDraft({target, mine, admin, onJump, onCancel, slotRef}) {
+function ReplyDraft({target, mine, admin, onJump, onCancel}) {
     const [lastTarget, setLastTarget] = useState(target);
     useLayoutEffect(() => {if (target) setLastTarget(target);}, [target]);
     const reply = target || lastTarget;
-    return <div ref={slotRef} className={style.replySlot} data-open={Boolean(target)} aria-hidden={!target}>
+    return <div className={style.replySlot} data-open={Boolean(target)} aria-hidden={!target}>
         <div className={style.replyClip}>
             {reply ? <div className={style.replyDraft} role="region" aria-label="Ответ на сообщение">
                 <button type="button" className={style.replyPreview} tabIndex={target ? 0 : -1} onClick={() => onJump(reply.id)}><ReplyIcon/><span><strong>Ответ {reply.sender === mine ? 'на ваше сообщение' : admin ? 'покупателю' : 'менеджеру'}</strong><small>{reply.text}</small></span></button>
@@ -45,7 +45,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const [expanded, setExpanded] = useState(false);
     const [canExpand, setCanExpand] = useState(false);
     const [replyTarget, setReplyTarget] = useState(null);
-    const replySlotRef = useRef(null);
+    const composeExtrasRef = useRef(null);
     const [highlighted, setHighlighted] = useState(null);
     const highlightTimer = useRef(null);
     const shrinkTimer = useRef(null);
@@ -95,7 +95,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         const selected = Array.from(event.target.files || []);
         event.target.value = '';
         if (!selected.length || sendingRef.current) return;
-        if (pendingRef.current.length + selected.length > 4) {setComposeError('В одном сообщении — до 4 файлов'); return;}
+        if (pendingRef.current.length + selected.length > 6) {setComposeError('В одном сообщении — до 6 файлов'); return;}
         if (selected.some((item) => !item.size || item.size > 25 * 1024 * 1024)) {setComposeError('Выберите непустые файлы до 25 МБ каждый'); return;}
         if ([...pendingRef.current.map((item) => item.file), ...selected].reduce((sum, item) => sum + item.size, 0) > 50 * 1024 * 1024) {setComposeError('Общий размер вложений — до 50 МБ'); return;}
         const next = [...pendingRef.current, ...selected.map((item) => ({key: messageKey(), file: item,
@@ -310,7 +310,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         const observer = new ResizeObserver(resizeInput);
         const panel = node.form.querySelector('[role="menu"]');
         if (panel) observer.observe(panel);
-        if (replySlotRef.current) observer.observe(replySlotRef.current);
+        if (composeExtrasRef.current) observer.observe(composeExtrasRef.current);
         if (scrollRef.current?.parentElement) observer.observe(scrollRef.current.parentElement);
         return () => observer.disconnect();
     }, [ready, resizeInput]);
@@ -401,15 +401,17 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
             </div>
             {data.closed ? <p className={style.closedNote}>Общение закрыто. Новое сообщение снова откроет общение.</p> : null}
             {error || composeError ? <p className={style.error} role="alert">{composeError || error}</p> : null}
-            <ReplyDraft target={replyTarget} mine={mine} admin={admin} onJump={jumpToMessage} onCancel={() => setReplyTarget(null)} slotRef={replySlotRef}/>
-            {pendingFiles.length ? <div className={style.attachmentTray}><div ref={draftsRef} className={style.attachmentDrafts} aria-label="Выбранные вложения" data-before={draftEdges.before} data-after={draftEdges.after}>
-                {pendingFiles.map((item) => <div key={item.key} className={style.attachmentDraft}>
-                    {item.preview ? (item.file.type.startsWith('video/') ? <video src={item.preview} muted playsInline preload="metadata"/> : <img src={item.preview} alt=""/>) : <FileIcon/>}
-                    <span><strong>{item.file.name}</strong><small>{fileSize(item.file.size)}</small></span>
-                    <button type="button" disabled={sending} aria-label={`Убрать из сообщения ${item.file.name}`} onClick={() => discardFile(item.key)}><CloseIcon/></button>
-                </div>)}
-            </div></div> : null}
-            <form className={style.composer} data-stacked={stacked} data-expanded={expanded} onSubmit={send}>
+            <div ref={composeExtrasRef} className={style.composeExtras} data-active={Boolean(replyTarget || pendingFiles.length)}>
+                <ReplyDraft target={replyTarget} mine={mine} admin={admin} onJump={jumpToMessage} onCancel={() => setReplyTarget(null)}/>
+                {pendingFiles.length ? <div className={style.attachmentTray}><div ref={draftsRef} className={style.attachmentDrafts} aria-label="Выбранные вложения" data-before={draftEdges.before} data-after={draftEdges.after}>
+                    {pendingFiles.map((item) => <div key={item.key} className={style.attachmentDraft}>
+                        {item.preview ? (item.file.type.startsWith('video/') ? <video src={item.preview} muted playsInline preload="metadata"/> : <img src={item.preview} alt=""/>) : <FileIcon/>}
+                        <span><strong>{item.file.name}</strong><small>{fileSize(item.file.size)}</small></span>
+                        <button type="button" disabled={sending} aria-label={`Убрать из сообщения ${item.file.name}`} onClick={() => discardFile(item.key)}><CloseIcon/></button>
+                    </div>)}
+                </div></div> : null}
+            </div>
+            <form className={style.composer} data-stacked={stacked} data-expanded={expanded} data-extras={Boolean(replyTarget || pendingFiles.length)} onSubmit={send}>
                 <AttachmentPicker stacked={stacked} disabled={sending} onChange={pickFiles}/>
                 <textarea ref={measureRef} className={style.measure} aria-hidden="true" tabIndex={-1} readOnly/>
                 <div className={style.inputSurface}><textarea ref={textareaRef} id={`order-composer-${orderId}`} className={style.textInput} data-before={textEdges.before} data-after={textEdges.after} aria-label="Сообщение" placeholder="Сообщение…" value={draft} maxLength={4000} rows={1}

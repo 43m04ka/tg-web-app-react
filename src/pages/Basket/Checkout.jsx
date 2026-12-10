@@ -1,3 +1,4 @@
+import {nativeContact, needsPhoneContact, orderContactChannel, PHONE_CHANNELS} from '../../shared/lib/orderContact';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../store/useSessionStore';
@@ -52,16 +53,6 @@ import AdditionalContacts, {additionalContactsText, additionalContactsValid} fro
 const FORM_KEY = 'checkout:form';
 
 const fullName = (user) => `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
-
-const isNativeUser = (user) => Boolean(user?.id) && !user.isGuest
-    && (user.platform === 'tg' || user.platform === 'vk');
-
-const nativeContact = (user) => {
-    if (user?.platform === 'vk') return `https://vk.com/im/convo/${user.id} \n${fullName(user)}`.trim();
-    if (user?.username) return `@${user.username}`;
-
-    return `${fullName(user) || 'Пользователь Telegram'} \ntg://user?id=${user?.id}`;
-};
 
 const contactHint = (user) => {
     if (user?.platform === 'vk') return `Напишем в VK — ${fullName(user) || 'вам в личные сообщения'}`;
@@ -186,12 +177,14 @@ export default function Checkout() {
 
     const saved = useMemo(() => recallView(FORM_KEY) || {}, []);
 
-    const hasNativeContact = isNativeUser(user);
+    const hasNativeContact = Boolean(nativeContact(user));
+    const phoneOnly = needsPhoneContact(user, platform);
 
     const [method, setMethod] = useState(saved.method || 'sbp');
     const [accountKind, setAccountKind] = useState(saved.accountKind || ACCOUNT_KINDS.NEW);
     const [accountValues, setAccountValues] = useState(saved.accountValues || {});
-    const [channel, setChannel] = useState(() => findChannel(saved.channel).key);
+    const [selectedChannel, setChannel] = useState(() => findChannel(saved.channel).key);
+    const channel = orderContactChannel(selectedChannel, phoneOnly);
     const [contactValue, setContactValue] = useState(saved.contactValue || '');
     const [extraContacts, setExtraContacts] = useState(saved.extraContacts || []);
     const [email, setEmail] = useState(saved.email || '');
@@ -459,8 +452,7 @@ export default function Checkout() {
                             <>
                                 {platform === 'tg' ? (
                                     <p className={style.hint}>
-                                        Не удалось прочитать ваш профиль Telegram — оставьте контакт,
-                                        чтобы менеджер вас нашёл.
+                                        Ваш @username Telegram недоступен. Укажите телефон или WhatsApp для связи с вами.
                                     </p>
                                 ) : null}
 
@@ -468,6 +460,7 @@ export default function Checkout() {
                                     channel={channel}
                                     value={contactValue}
                                     isTouched={isTouched}
+                                    allowedChannels={phoneOnly ? PHONE_CHANNELS : undefined}
                                     onChannel={setChannel}
                                     onChange={setContactValue}
                                 />

@@ -1,3 +1,4 @@
+import BannerVideo from '../../shared/ui/BannerVideo/BannerVideo';
 import React, {useCallback} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useStructureStore} from '../../store/useStructureStore';
@@ -98,9 +99,10 @@ export default function BannerCarousel({items}) {
                         <article
                             key={banner.id}
                             className={`${style.slide} ${isClickable ? style.slideClickable : ''}`}
-                            style={slideBackground(data)}
+                            style={slideBackground({...data, image: data.poster || data.image})}
                             onClick={isClickable ? () => openBanner(banner) : undefined}
                         >
+                            <BannerVideo src={data.videoUrl} poster={data.poster || data.image} position={data.imageFit === 'coverTop' ? 'center top' : 'center'}/>
                             {data.shade === false ? null : <div className={style.scrim} aria-hidden="true"/>}
 
                             <div className={style.top}>

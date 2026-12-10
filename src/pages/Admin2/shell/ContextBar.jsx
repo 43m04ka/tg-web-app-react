@@ -1,3 +1,4 @@
+import LinkGenerator from './LinkGenerator';
 import React from 'react';
 import {useLocation} from 'react-router-dom';
 import Icon from './Icon';
@@ -27,6 +28,7 @@ export default function ContextBar({onOpenPalette}) {
             </div>
 
             <div className={style.tools}>
+                <LinkGenerator/>
                 <div id={HEADER_ACTIONS_ID} className={style.actions}/>
 
                 <button type="button" className={style.search} onClick={onOpenPalette}>

@@ -187,7 +187,8 @@ export const heroItem = (banner, {originOf, productById, originByPage} = {}) => 
         title,
         subtitle: text(data.subtitle),
         note: text(data.note),
-        image,
+        image: text(data.poster) || image,
+        videoUrl: text(data.videoUrl),
         imageFit: text(override.imageFit) || text(data.imageFit) || 'banner',
         price: data.price ?? null,
         oldPrice: data.oldPrice ?? null,
@@ -207,6 +208,13 @@ export const heroItem = (banner, {originOf, productById, originByPage} = {}) => 
 };
 
 const HERO_TYPES = new Set(['product', 'custom']);
+
+const regionalPromotion = (banner) => {
+    if (banner.type !== 'custom') return null;
+    const match = text(banner.data?.url).match(/^\/catalog\/ps_(tur|ind)_(deals(?:_[^/?#]+)?)(?:[?#].*)?$/);
+    const image = text(banner.data?.override?.image) || text(banner.data?.image);
+    return match && image ? {region: match[1], key: `${match[2]}|${image}`} : null;
+};
 
 export const buildHero = ({
     banners,
@@ -230,17 +238,22 @@ export const buildHero = ({
     const picked = [];
     const usedOffers = new Set();
 
-    const candidates = [...banners]
-        .filter((banner) => !banner.isHidden && HERO_TYPES.has(banner.type) && banner.data?.device !== 'mobile'
-            && allowed.has(banner.pageId))
+    const visible = banners.filter((banner) => !banner.isHidden && HERO_TYPES.has(banner.type)
+        && banner.data?.device !== 'mobile');
+    const ordered = [...visible]
         .sort((a, b) => (a.serialNumber ?? 0) - (b.serialNumber ?? 0));
+    const promotions = scopeId === null ? ordered.filter((banner) => (pageIds || []).includes(banner.pageId)
+        && regionalPromotion(banner)?.region === 'tur') : [];
+    const promotionKeys = new Set(promotions.map((banner) => regionalPromotion(banner).key));
+    const candidates = [...promotions, ...ordered.filter((banner) => allowed.has(banner.pageId)
+        && !promotionKeys.has(regionalPromotion(banner)?.key))];
 
     const take = (banner) => {
         const item = heroItem(banner, {originOf, productById, originByPage});
         if (!item) return;
 
         const key = item.productId === null
-            ? `banner|${item.id}`
+            ? (scopeId === null && regionalPromotion(banner)?.key) || `banner|${item.id}`
             : [familyOf(item.origin?.type), normalize(item.title)].join('|');
         if (usedOffers.has(key)) return;
 

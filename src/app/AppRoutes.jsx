@@ -1,5 +1,6 @@
+import {useLinkedPage} from '../shared/hooks/useLinkedPage';
 import React, {useEffect, useState} from 'react';
-import {Navigate, Route, Routes, useLocation} from 'react-router-dom';
+import {Navigate, Route, Routes, useLocation, useParams} from 'react-router-dom';
 import SelectPlatform from '../pages/SelectPlatform/SelectPlatform';
 import Main from '../pages/Main/Main';
 import Catalog from '../pages/Catalog/Catalog';
@@ -24,7 +25,7 @@ import {LEGACY_ROUTES} from '../shared/textPages/textPageModel';
 import {readPending} from '../pages/Pay/payModel';
 import {useSessionStore} from '../store/useSessionStore';
 import {useStructureStore} from '../store/useStructureStore';
-import {pageTypeOf, standaloneRoute} from '../shared/lib/pageRoutes';
+import {pageTypeOf, standaloneRoute, pageRoute} from '../shared/lib/pageRoutes';
 import {closedSection} from '../shared/lib/maintenance';
 import {useStorefrontClosure} from '../shared/hooks/useStorefrontClosure';
 import {hiddenStorefront} from '../shared/lib/storefrontMaintenance';
@@ -43,6 +44,22 @@ function usePageType() {
 function RequirePage({children}) {
     const pageId = useSessionStore((state) => state.pageId);
     return pageId === null ? <Navigate to="/" replace/> : children;
+}
+
+function RequireSubscriptionPage({children}) {
+    const params = useParams();
+    const pageId = useSessionStore((state) => state.pageId);
+    const setPageId = useSessionStore((state) => state.setPageId);
+    const catalogs = useStructureStore((state) => state.catalogs);
+    const targetPageId = (catalogs || []).find((catalog) => catalog.path === params['*'])?.structurePageId ?? null;
+
+    useEffect(() => {
+        if (targetPageId !== null && pageId !== targetPageId) setPageId(targetPageId);
+    }, [targetPageId, pageId, setPageId]);
+
+    if (!Array.isArray(catalogs)) return null;
+    if (targetPageId === null) return <Navigate to="/" replace/>;
+    return pageId === targetPageId ? children : null;
 }
 
 function RequireCatalogPage({children}) {
@@ -72,6 +89,8 @@ function RequireSearchPage({children}) {
 }
 
 export default function AppRoutes({sections}) {
+    const linkedReady = useLinkedPage();
+    const pages = useStructureStore(s => s.pages);
     const location = useLocation();
     const [shown, setShown] = useState(location);
     const [isLeaving, setLeaving] = useState(false);
@@ -101,6 +120,8 @@ export default function AppRoutes({sections}) {
     const storefrontClosed = useStorefrontClosure(sections);
     const closed = closedSection(shown.pathname, sections) || storefrontClosed;
 
+    if (!linkedReady) return null;
+
     if (closed) {
         if (hiddenStorefront(closed)) return <Navigate to="/" replace/>;
         return (
@@ -119,6 +140,12 @@ export default function AppRoutes({sections}) {
             className={`${style.stage} ${isLeaving ? style.leaving : ''}`}
         >
             <Routes location={shown}>
+                {(pages || []).filter(p => !['/', '/main', '/steam', '/services'].includes(pageRoute(p))).map(p => (
+                    <Route key={`page-${p.id}`} path={pageRoute(p)} element={p.type === 'steam'
+                        ? <RequireStandalonePage type="steam"><Steam/></RequireStandalonePage>
+                        : p.type === 'services' ? <RequireStandalonePage type="services"><Services/></RequireStandalonePage>
+                            : <RequireCatalogPage><Main/></RequireCatalogPage>}/>
+                ))}
                 <Route path="/" element={<SelectPlatform sections={sections}/>}/>
                 <Route path="/pay" element={<Pay/>}/>
                 <Route path="/reviews" element={<Reviews/>}/>
@@ -133,7 +160,7 @@ export default function AppRoutes({sections}) {
                 <Route path="/services" element={
                     <RequireStandalonePage type="services"><Services/></RequireStandalonePage>
                 }/>
-                <Route path="/subscription/*" element={<RequirePage><Subscription/></RequirePage>}/>
+                <Route path="/subscription/*" element={<RequireSubscriptionPage><Subscription/></RequireSubscriptionPage>}/>
                 <Route path="/catalog/*" element={<RequirePage><Catalog/></RequirePage>}/>
                 <Route path="/card/:id" element={<RequirePage><Product/></RequirePage>}/>
                 <Route path="/search" element={<RequireSearchPage><Search/></RequireSearchPage>}/>

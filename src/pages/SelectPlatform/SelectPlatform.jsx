@@ -8,7 +8,7 @@ import {useAppInsets} from '../../shared/hooks/useAppInsets';
 import {hapticImpact} from '../../shared/lib/haptic';
 import {primeKeyboard} from '../../shared/lib/keyboard';
 import {getTelegramObject} from '../../shared/lib/telegram';
-import {standaloneRoute} from '../../shared/lib/pageRoutes';
+import {standaloneRoute, pageRoute} from '../../shared/lib/pageRoutes';
 import {closedSection} from '../../shared/lib/maintenance';
 import {regionIcon, regionLabel} from '../../shared/lib/region';
 import {glowStyle} from './accent';
@@ -190,7 +190,7 @@ export default function SelectPlatform({sections}) {
         setPickedId(item.id);
         setPageId(item.structurePageId);
 
-        const target = standaloneRoute(page?.type) || '/main';
+        const target = pageRoute(page);
         setTimeout(() => navigate(target, {state: {skipLeave: true}}), LEAVE_MS);
     }, [navigate, pickedId, setPageId]);
 

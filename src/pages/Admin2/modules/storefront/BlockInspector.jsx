@@ -1,3 +1,4 @@
+import BannerMedia from './BannerMedia';
 import React, {useCallback, useMemo, useState} from 'react';
 import {
     Button,
@@ -24,6 +25,7 @@ import {
 } from './blockKinds';
 
 export default function BlockInspector({block, page, count, onClose}) {
+    const [mediaBusy, setMediaBusy] = useState(false);
     const isNew = !block;
 
     const [values, setValues] = useState(() => (isNew
@@ -74,7 +76,7 @@ export default function BlockInspector({block, page, count, onClose}) {
             onClose={onClose}
             footer={(
                 <ButtonRow>
-                    <Button variant="primary" disabled={save.loading || Boolean(problem)} onClick={submit}>
+                    <Button variant="primary" disabled={mediaBusy || save.loading || Boolean(problem)} onClick={submit}>
                         {save.loading ? 'Сохраняем…' : 'Сохранить'}
                     </Button>
                     <Button variant="ghost" onClick={onClose}>Отмена</Button>
@@ -121,6 +123,7 @@ export default function BlockInspector({block, page, count, onClose}) {
 
             {fields.image || fields.color ? (
                 <InspectorSection title="Оформление">
+                    {fields.image ? <> <BannerMedia value={values} onBusy={setMediaBusy} onChange={(field, value) => setValues((prev) => ({...prev, [field]: value}))}/> </> : null}
                     {fields.image ? (
                         <Field label="Картинка" hint="Ссылка на изображение" required>
                             <Input value={values.url} onChange={set('url')}/>

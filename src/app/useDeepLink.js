@@ -6,6 +6,8 @@ import {useStructureStore} from '../store/useStructureStore';
 import {standaloneRoute} from '../shared/lib/pageRoutes';
 import {reviewStartRoute} from '../pages/Reviews/reviewFormModel';
 
+import {tokenRoute} from '../shared/lib/projectLinks';
+
 const CATALOG_PREFIX = 'catalog_';
 
 export function useDeepLink(isReady) {
@@ -25,6 +27,14 @@ export function useDeepLink(isReady) {
 
         const param = getStartParam();
         if (param === null || param === '') return;
+
+        const linkedRoute = tokenRoute(param);
+        if (linkedRoute) {
+            isHandledRef.current = true;
+            navigate(linkedRoute, {replace: true, state: {skipLeave: true}});
+            return;
+        }
+        if (param.startsWith('route_')) { isHandledRef.current = true; return; }
 
         const reviewRoute = reviewStartRoute(param);
         if (reviewRoute) {

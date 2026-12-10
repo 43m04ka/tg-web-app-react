@@ -19,25 +19,27 @@ export const uniqueBy = (list, pick) => {
     return result;
 };
 
-export const kindsOf = (brand) => uniqueBy(brand?.offers || [], (offer) => offer.kind)
+const availableOffers = (brand) => (brand?.offers || []).filter(isSellable);
+
+export const kindsOf = (brand) => uniqueBy(availableOffers(brand), (offer) => offer.kind)
     .map((offer) => offer.kind);
 
 export const regionsOf = (brand, kind) => uniqueBy(
-    (brand?.offers || []).filter((offer) => offer.kind === kind),
+    availableOffers(brand).filter((offer) => offer.kind === kind),
     (offer) => offer.regionName
 ).map((offer) => ({name: offer.regionName, flag: offer.regionFlag, icon: offer.regionIcon}));
 
 export const UNGROUPED = '';
 
 export const groupsOf = (brand, kind, regionName) => uniqueBy(
-    (brand?.offers || []).filter((offer) => offer.kind === kind && offer.regionName === regionName),
+    availableOffers(brand).filter((offer) => offer.kind === kind && offer.regionName === regionName),
     (offer) => offer.groupName || UNGROUPED
 ).map((offer) => ({
     key: offer.groupName || UNGROUPED,
     name: offer.groupName || 'Остальное'
 }));
 
-export const offersOf = (brand, kind, regionName, groupKey) => (brand?.offers || [])
+export const offersOf = (brand, kind, regionName, groupKey) => availableOffers(brand)
     .filter((offer) => offer.kind === kind && offer.regionName === regionName)
     .filter((offer) => (groupKey === null || groupKey === undefined
         ? true

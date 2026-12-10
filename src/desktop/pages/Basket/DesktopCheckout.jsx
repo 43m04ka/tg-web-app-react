@@ -1,3 +1,4 @@
+import {nativeContact, needsPhoneContact, orderContactChannel, PHONE_CHANNELS} from '../../../shared/lib/orderContact';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../../store/useSessionStore';
@@ -48,16 +49,6 @@ const FORM_KEY = 'checkout:form';
 const REQUIRED_KEYS = ['login', 'password'];
 
 const fullName = (user) => `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
-
-const isNativeUser = (user) => Boolean(user?.id) && !user.isGuest
-    && (user.platform === 'tg' || user.platform === 'vk');
-
-const nativeContact = (user) => {
-    if (user?.platform === 'vk') return `https://vk.com/im/convo/${user.id} \n${fullName(user)}`.trim();
-    if (user?.username) return `@${user.username}`;
-
-    return `${fullName(user) || 'Пользователь Telegram'} \ntg://user?id=${user?.id}`;
-};
 
 const contactHint = (user) => {
     if (user?.platform === 'vk') return `Напишем в VK — ${fullName(user) || 'вам в личные сообщения'}`;
@@ -253,7 +244,7 @@ const desktopChannel = (key) => (DESKTOP_CHANNELS.some((option) => option.key ==
     ? key
     : DESKTOP_CHANNELS[0].key);
 
-function ContactBlock({channel, value, isTouched, onChannel, onChange}) {
+function ContactBlock({channel, value, isTouched, onChannel, onChange, allowedChannels}) {
     const active = findChannel(channel);
     const isValid = isContactValid(active.key, value);
     const isBad = isTouched && !isValid;
@@ -261,7 +252,7 @@ function ContactBlock({channel, value, isTouched, onChannel, onChange}) {
     return (
         <div className={style.contact}>
             <div className={style.channels} role="tablist">
-                {DESKTOP_CHANNELS.map((option) => {
+                {DESKTOP_CHANNELS.filter((option) => !allowedChannels || allowedChannels.includes(option.key)).map((option) => {
                     const Icon = CHANNEL_ICONS[option.key];
                     const isActive = option.key === active.key;
 
@@ -373,12 +364,14 @@ export default function DesktopCheckout() {
 
     const saved = useMemo(() => recallView(FORM_KEY) || {}, []);
 
-    const hasNativeContact = isNativeUser(user);
+    const hasNativeContact = Boolean(nativeContact(user));
+    const phoneOnly = needsPhoneContact(user, platform);
 
     const [method, setMethod] = useState(saved.method || 'sbp');
     const [accountKind, setAccountKind] = useState(saved.accountKind || ACCOUNT_KINDS.NEW);
     const [accountValues, setAccountValues] = useState(saved.accountValues || {});
-    const [channel, setChannel] = useState(() => desktopChannel(saved.channel));
+    const [selectedChannel, setChannel] = useState(() => desktopChannel(saved.channel));
+    const channel = orderContactChannel(selectedChannel, phoneOnly);
     const [contactValue, setContactValue] = useState(saved.contactValue || '');
     const [extraContacts, setExtraContacts] = useState(saved.extraContacts || []);
     const [email, setEmail] = useState(saved.email || '');
@@ -611,13 +604,17 @@ export default function DesktopCheckout() {
                             {hasNativeContact ? (
                                 <p className={style.hint}>{contactHint(user)}</p>
                             ) : (
+                                <>
+                                {phoneOnly ? <p className={style.hint}>Ваш @username Telegram недоступен. Укажите телефон или WhatsApp для связи с вами.</p> : null}
                                 <ContactBlock
                                     channel={channel}
                                     value={contactValue}
                                     isTouched={isTouched}
+                                    allowedChannels={phoneOnly ? PHONE_CHANNELS : undefined}
                                     onChannel={setChannel}
                                     onChange={setContactValue}
                                 />
+                                </>
                             )}
 
                             <AdditionalContacts contacts={extraContacts} primary={primaryChannel}

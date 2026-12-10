@@ -1,4 +1,5 @@
 import React from 'react';
+import BannerVideo from '../../shared/ui/BannerVideo/BannerVideo';
 import ProductCard from './ProductCard';
 import SubscriptionRail from './SubscriptionRail';
 import {cleanPath, isBannerBlock, isSubscription} from './catalogSections';
@@ -20,12 +21,13 @@ export default function CatalogSection({section, onOpenCatalog, onOpenSubscripti
                     ...(block.backgroundColor && block.backgroundColor !== 'none'
                         ? {backgroundColor: block.backgroundColor}
                         : null),
-                    ...(block.url ? {backgroundImage: `url(${block.url})`} : null)
+                    position: 'relative', overflow: 'hidden',
+                    ...((block.poster || block.url) ? {backgroundImage: `url(${block.poster || block.url})`} : null)
                 }}
                 onClick={clickable ? () => onOpenCatalog(cleanPath(block.path)) : undefined}
                 role={clickable ? 'button' : undefined}
                 aria-label={clickable ? block.name || 'Баннер' : undefined}
-            />
+            ><BannerVideo src={block.videoUrl} poster={block.poster || block.url}/></div>
         );
     }
 

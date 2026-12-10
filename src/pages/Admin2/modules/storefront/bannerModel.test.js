@@ -115,15 +115,17 @@ describe('bannerProblem', () => {
         expect(bannerProblem(draft({type: 'product', productId: ''}))).toMatch(/товар/i);
     });
 
-    it('требует заголовок и фон у произвольного', () => {
-        expect(bannerProblem(draft({type: 'custom', title: ''}))).toMatch(/заголовка/);
+    it('разрешает пустой заголовок и требует фон у произвольного', () => {
+        expect(bannerProblem(draft({type: 'custom', title: ''}))).toBeNull();
         expect(bannerProblem(draft({type: 'custom', title: 'A'}))).toBeNull();
         expect(bannerProblem(draft({type: 'custom', title: 'A', gradient: '', image: ''})))
             .toMatch(/картинка|градиент/);
     });
 
-    it('требует схему у ссылки', () => {
-        expect(bannerProblem(draft({type: 'custom', title: 'A', url: 'x.ru'}))).toMatch(/http/);
+    it('разрешает произвольную ссылку баннера', () => {
+        for (const url of ['x.ru', '/catalog', 'tg://resolve?domain=gwstore_bot', 'https://x.ru']) {
+            expect(bannerProblem(draft({type: 'custom', title: 'A', url}))).toBeNull();
+        }
     });
 
     it('ловит старую цену ниже новой', () => {

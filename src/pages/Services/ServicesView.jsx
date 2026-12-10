@@ -1,3 +1,5 @@
+import {serviceRoute} from './serviceLinks';
+import CatalogShare from '../Catalog/CatalogShare';
 import React, {useEffect, useRef, useState} from 'react';
 import {hapticImpact} from '../../shared/lib/haptic';
 import BackPill from '../../shared/ui/BackPill/BackPill';
@@ -59,6 +61,7 @@ export default function ServicesView({
     email = '',
     emailError = null,
     paymentPicker = null,
+    contactField = null,
     onEmailChange,
     showEmail = true,
     onPickBrand,
@@ -96,6 +99,7 @@ export default function ServicesView({
             <div className={style.header} style={{paddingTop: `calc(${topInset}px + 14 * var(--u))`}}>
                 {showBack && onBack ? <BackPill className={style.back} onClick={onBack}/> : null}
                 <h1 className={style.title}>{pageTitle}</h1>
+                {brand ? <CatalogShare href={serviceRoute(view)} label="Поделиться страницей" showInTelegram/> : null}
             </div>
 
             <div className={style.content} style={{paddingBottom: `calc(${bottomInset}px + 20 * var(--u))`}}>
@@ -330,6 +334,8 @@ export default function ServicesView({
                                 {emailError ? <span className={style.fieldError}>{emailError}</span> : null}
                             </section>
                         ) : null}
+
+                        {contactField}
 
                         {paymentPicker ? (
                             <section className={style.block}>

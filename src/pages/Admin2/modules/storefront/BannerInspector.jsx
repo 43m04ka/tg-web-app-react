@@ -1,3 +1,4 @@
+import BannerMedia from './BannerMedia';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Button,
@@ -28,6 +29,7 @@ import style from './StorefrontScreen.module.scss';
 const SEARCH_DELAY = 350;
 
 export default function BannerInspector({banner, pages, count, pageId = null, slot = 'main', device, scopeLocked = false, onClose}) {
+    const [mediaBusy, setMediaBusy] = useState(false);
     const isNew = !banner;
 
     const [draft, setDraft] = useState(() => (isNew
@@ -121,7 +123,7 @@ export default function BannerInspector({banner, pages, count, pageId = null, sl
                 <ButtonRow>
                     <Button
                         variant="primary"
-                        disabled={save.loading || Boolean(problem) || !dirty}
+                        disabled={mediaBusy || save.loading || Boolean(problem) || !dirty}
                         onClick={() => save.run(toPayload({...draft, device}))}
                     >
                         {save.loading ? 'Сохраняем…' : 'Сохранить'}
@@ -223,7 +225,7 @@ export default function BannerInspector({banner, pages, count, pageId = null, sl
                     ? 'Пустой заголовок означает «брать из товара». Заполненный замораживает своё значение.'
                     : ''}
             >
-                <Field label="Заголовок" required={!isProduct}>
+                <Field label="Заголовок">
                     <Input
                         value={draft.title}
                         placeholder={isProduct ? 'из карточки товара' : 'Играй сегодня — плати долями'}
@@ -270,6 +272,7 @@ export default function BannerInspector({banner, pages, count, pageId = null, sl
             ) : null}
 
             <InspectorSection title="Картинка">
+                <BannerMedia value={draft} onBusy={setMediaBusy} onChange={(field, value) => setDraft((prev) => ({...prev, [field]: value}))}/>
                 <Field
                     label="Адрес картинки"
                     hint={isProduct ? 'Пусто — берём из товара' : 'Пусто — рисуем градиент'}

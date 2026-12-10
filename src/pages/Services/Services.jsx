@@ -1,3 +1,6 @@
+import {useOrderContact} from '../../shared/hooks/useOrderContact';
+import RequiredPhoneContact from '../Basket/RequiredPhoneContact';
+import {serviceSelection} from './serviceLinks';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../store/useSessionStore';
@@ -23,16 +26,7 @@ import {useAccountEmail} from '../../shared/hooks/useAccountEmail';
 
 const FORM_KEY = 'services:form';
 
-const fullName = (user) => `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
 
-const nativeContact = (user) => {
-    if (!user?.id || user.isGuest) return null;
-    if (user.platform === 'vk') return `https://vk.com/im/convo/${user.id} \n${fullName(user)}`.trim();
-    if (user.platform !== 'tg') return null;
-    if (user.username) return `@${user.username}`;
-
-    return `${fullName(user) || 'Пользователь Telegram'} \ntg://user?id=${user.id}`;
-};
 
 export default function Services() {
     const askMessages = useVkMessages();
@@ -48,18 +42,28 @@ export default function Services() {
 
     const {brands, error, retry} = useCodeCatalog();
 
-    const target = useMemo(() => location.state || {}, [location.state]);
+    const target = useMemo(() => ({...location.state, ...serviceSelection(location.search)}), [location.state, location.search]);
     const isSingle = Boolean(target.single);
 
-    const saved = useMemo(() => (isSingle ? target : recallView(FORM_KEY) || {}), [isSingle, target]);
+    const saved = useMemo(() => (isSingle || target.brandId != null ? target : recallView(FORM_KEY) || {}), [isSingle, target]);
 
     const [brandId, setBrandId] = useState(saved.brandId ?? null);
+    useEffect(() => {
+        const linked = serviceSelection(location.search);
+        if (linked.brandId == null) return;
+        setBrandId(linked.brandId);
+        setKind(linked.kind);
+        setRegionName(linked.regionName);
+        setGroupName(linked.groupName);
+        setOfferId(linked.offerId);
+    }, [location.search]);
     const [kind, setKind] = useState(saved.kind ?? null);
     const [regionName, setRegionName] = useState(saved.regionName ?? null);
     const [groupName, setGroupName] = useState(saved.groupName ?? null);
     const [offerId, setOfferId] = useState(saved.offerId ?? null);
     const [email, setEmail] = useState(saved.email || '');
     useAccountEmail(setEmail);
+    const orderContact = useOrderContact(user, platform, email);
     const [isTouched, setTouched] = useState(false);
 
     const flow = useCodeOrder(userId);
@@ -133,17 +137,18 @@ export default function Services() {
 
     const isEmailReady = isEmailValid(email);
     const isStockReady = isSellable(offer);
-    const isReady = Boolean(userId) && isStockReady && isEmailReady;
+    const isReady = Boolean(userId) && orderContact.valid && isStockReady && isEmailReady;
 
     const blockReason = useMemo(() => {
         if (!isTouched || isReady) return null;
         if (!userId) return 'Не удалось определить ваш профиль — перезапустите приложение';
         if (!offer) return 'Выберите номинал';
         if (!isStockReady) return 'Этот номинал закончился — выберите другой';
+        if (!orderContact.valid) return 'Укажите телефон или WhatsApp для связи';
         if (!isEmailReady) return 'Укажите почту для чека';
 
         return null;
-    }, [isTouched, isReady, userId, offer, isStockReady, isEmailReady]);
+    }, [isTouched, isReady, userId, orderContact.valid, offer, isStockReady, isEmailReady]);
 
     const network = usePaymentNetwork();
 
@@ -164,7 +169,7 @@ export default function Services() {
         flow.submit({
             platform,
             vkMessagesAllowed,
-            contact: nativeContact(user) || `Почта: ${email.trim()}`,
+            contact: orderContact.contact,
             username: user?.username || undefined,
             email: email.trim(),
             offerId: offer.id,
@@ -174,7 +179,7 @@ export default function Services() {
             title: [brand?.name, offer.groupName, offer.denomination].filter(Boolean).join(' · '),
             manual: isManual(offer)
         });
-    }, [askMessages, isReady, flow, platform, user, email, offer, brand, payment.method]);
+    }, [askMessages, orderContact.contact, isReady, flow, platform, user, email, offer, brand, payment.method]);
 
     if (flow.screen === SCREEN.WAITING) {
         return <CodeWaiting order={flow.order} onOpenAgain={flow.openAgain}
@@ -210,6 +215,7 @@ export default function Services() {
             email={email}
             emailError={isTouched && !isEmailReady ? 'Проверьте адрес почты' : null}
             onEmailChange={setEmail}
+            contactField={<RequiredPhoneContact contact={orderContact} isTouched={isTouched}/>}
             paymentPicker={payment.hasChoice ? (
                 <PaymentPicker
                     methods={payment.methods}

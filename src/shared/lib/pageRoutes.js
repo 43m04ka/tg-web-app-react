@@ -7,6 +7,16 @@ export const STANDALONE_PAGES = {
 
 export const standaloneRoute = (pageType) => STANDALONE_PAGES[pageType] || null;
 
+export const pageRoute = (page) => {
+    const link = String(page?.link || '').trim().replace(/^\/+|\/+$/g, '');
+    if (link && !/[?#\\\s]/.test(link) && !link.includes('://')) return `/${link}`;
+    return standaloneRoute(page?.type) || '/main';
+};
+
+export const pageAtRoute = (pages, pathname) => (pages || []).find((page) =>
+    pageRoute(page) === String(pathname || '').replace(/\/$/, '')
+    && (page.link || standaloneRoute(page.type)));
+
 export const isStandalonePage = (pageType) => Boolean(STANDALONE_PAGES[pageType]);
 
 export const pageTypeOf = (pages, pageId) =>

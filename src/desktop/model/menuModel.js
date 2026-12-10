@@ -137,7 +137,7 @@ export const menuGroups = ({storefronts, sections, catalogs, blocks, pageLinks})
 };
 
 export const menuTarget = (item) => {
-    if (item.action === 'storefront') return storefrontRoute(item.shop.id);
+    if (item.action === 'storefront') return storefrontRoute(item.shop);
     if (item.action === 'section') return item.section.route;
 
     return item.to;

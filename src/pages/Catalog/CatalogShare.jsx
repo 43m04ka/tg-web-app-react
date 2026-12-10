@@ -2,9 +2,10 @@ import React, {useEffect, useRef, useState} from 'react';
 import vkBridge from '@vkontakte/vk-bridge';
 import {usePlatform} from '../../shared/hooks/usePlatform';
 import {copyText} from '../../shared/lib/shareProduct';
+import {projectLink} from '../../shared/lib/projectLinks';
 import style from './CatalogShare.module.scss';
 
-export default function CatalogShare({path, desktop = false}) {
+export default function CatalogShare({path, desktop = false, href, label = '?????????? ?????????', showInTelegram = false}) {
     const {isTg, isVk} = usePlatform();
     const [status, setStatus] = useState('idle');
     const timer = useRef(0);
@@ -20,33 +21,34 @@ export default function CatalogShare({path, desktop = false}) {
 
         const link = new URL('/', window.location.origin);
         link.searchParams.set('startapp', `catalog_${path}`);
+        const shareLink = href ? projectLink(href, isTg) : link.href;
         let copied = false;
 
         if (isVk && vkBridge.supports('VKWebAppCopyText')) {
             try {
-                const result = await vkBridge.send('VKWebAppCopyText', {text: link.href});
+                const result = await vkBridge.send('VKWebAppCopyText', {text: shareLink});
                 copied = result.result === true;
             } catch (error) {
                 copied = false;
             }
         }
 
-        if (!copied) copied = await copyText(link.href);
+        if (!copied) copied = await copyText(shareLink);
 
         pending.current = false;
         setStatus(copied ? 'copied' : 'failed');
         timer.current = setTimeout(() => setStatus('idle'), 2000);
     };
 
-    if (isTg) return null;
+    if (isTg && !showInTelegram) return null;
 
     return (
         <div className={style.root}>
             <button
                 type="button"
                 className={`${style.button} ${desktop ? style.desktop : ''} ${status === 'copied' ? style.copied : ''} ${status === 'failed' ? style.failed : ''}`}
-                aria-label="Поделиться каталогом"
-                title="Поделиться каталогом"
+                aria-label={label}
+                title={label}
                 disabled={status === 'copying'}
                 onClick={copy}
             >

@@ -2,17 +2,21 @@ import {useLocation} from 'react-router-dom';
 import {useSessionStore} from '../../store/useSessionStore';
 import {useStructureStore} from '../../store/useStructureStore';
 import {sectionTitleOf} from '../lib/maintenance';
+import {pageAtRoute} from '../lib/pageRoutes';
 
 export function useStorefrontClosure(sections) {
     const location = useLocation();
     const selectedId = useSessionStore((s) => s.pageId);
     const pages = useStructureStore((s) => s.maintenancePages);
     const rawCatalogs = useStructureStore((s) => s.maintenanceCatalogs);
-    const store = new URLSearchParams(location.search).get('store');
-    if (!store && !/^\/(main|catalog|card|basket|checkout|subscription)(\/|$)/.test(location.pathname)) return null;
+    const params = new URLSearchParams(location.search);
+    const store = params.get('store') || params.get('page');
+    const linkedPage = pageAtRoute(pages, location.pathname);
+    if (!store && !linkedPage && !/^\/(main|catalog|card|basket|checkout|subscription)(\/|$)/.test(location.pathname)) return null;
     const catalogId = location.pathname.match(/^\/(?:catalog|subscription)\/([^/]+)/)?.[1];
     const catalogPage = (rawCatalogs || []).find((c) => String(c.id) === catalogId || String(c.path || '').replace(/^\//, '') === catalogId)?.structurePageId;
-    const page = (pages || []).find((p) => String(p.id) === String(store || catalogPage || selectedId));
-    const state = sections?.[page?.type];
-    return state ? {id: page.type, title: sectionTitleOf(page.type), until: state.until, platforms: state.platforms} : null;
+    const page = linkedPage || (pages || []).find((p) => String(p.id) === String(store || catalogPage || selectedId));
+    const id = sections?.[page?.type] ? page.type : linkedPage && ['ps', 'ps_india', 'xbox'].includes(page.type) && sections?.main ? 'main' : null;
+    const state = sections?.[id];
+    return state ? {id, title: sectionTitleOf(id), until: state.until, platforms: state.platforms} : null;
 }

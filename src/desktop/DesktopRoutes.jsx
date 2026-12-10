@@ -118,7 +118,7 @@ export default function DesktopRoutes({sections}) {
             <Route path="/orders/:orderId" element={<OrderChat/>}/>
             <Route path="/more" element={<EnsurePage><DesktopMore/></EnsurePage>}/>
             <Route path="/favorites" element={<EnsurePage><DesktopFavorites/></EnsurePage>}/>
-            <Route path="/history" element={<EnsurePage><DesktopHistory/></EnsurePage>}/>
+            <Route path="/history" element={<DesktopHistory/>}/>
             <Route path="/info/:slug" element={<DesktopTextPage section="page"/>}/>
             <Route path="/articles" element={<Journal/>}/>
             <Route path="/articles/:slug" element={<JournalArticle section="article"/>}/>

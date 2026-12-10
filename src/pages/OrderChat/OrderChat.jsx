@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {chatRequest, notifyChatChange} from '../../shared/api/orderChat';
 import {useAppInsets} from '../../shared/hooks/useAppInsets';
@@ -6,16 +6,20 @@ import {useSessionStore} from '../../store/useSessionStore';
 import OrderCodes from '../../shared/ui/OrderCodes/OrderCodes';
 import ChatIndicator from '../../shared/ui/ChatIndicator/ChatIndicator';
 import {formatMoney, statusOf} from '../Account/orderStatus';
+import {BackIcon, BubbleIcon, CheckIcon, ChevronIcon, SendIcon} from './ChatIcons';
+import {useChatViewport} from './useChatViewport';
 import style from './OrderChat.module.scss';
 
 export const mergeMessages = (previous, incoming) => [...new Map([...previous, ...incoming]
     .map((message) => [message.id, message])).values()].sort((a, b) => a.id - b.id);
 
 const messageKey = () => window.crypto?.randomUUID?.() || `chat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-const timeOf = (value) => new Date(value).toLocaleString('ru-RU', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+const timeOf = (value) => new Date(value).toLocaleString('ru-RU', {hour: '2-digit', minute: '2-digit'});
 
-export function OrderConversation({orderId, admin = false, onChange}) {
+export function OrderConversation({orderId, admin = false, onChange, onBack, backLabel = 'Мои заказы'}) {
     const [data, setData] = useState(null);
+    const [summaryOpen, setSummaryOpen] = useState(false);
+    const textareaRef = useRef(null);
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
     const [error, setError] = useState('');
@@ -139,50 +143,95 @@ export function OrderConversation({orderId, admin = false, onChange}) {
         finally {if (alive.current) setClosing(false);}
     };
 
+    const resizeInput = useCallback(() => {
+        const node = textareaRef.current;
+        if (!node) return;
+        node.style.height = '0px';
+        const limit = Math.max(60, Math.min(160, (window.visualViewport?.height || window.innerHeight) * .28));
+        const height = Math.min(limit, Math.max(40, node.scrollHeight + 2));
+        node.style.height = `${height}px`;
+        node.style.overflowY = node.scrollHeight > height ? 'auto' : 'hidden';
+        if (bottomRef.current && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }, []);
+
+    useLayoutEffect(resizeInput, [draft, Boolean(data), resizeInput]);
+    useEffect(() => {
+        window.addEventListener('resize', resizeInput);
+        window.visualViewport?.addEventListener('resize', resizeInput);
+        return () => {
+            window.removeEventListener('resize', resizeInput);
+            window.visualViewport?.removeEventListener('resize', resizeInput);
+        };
+    }, [resizeInput]);
+
     if (!data) return <div className={style.loading} role="status">{error || 'Загружаем заказ…'}
         {error ? <button type="button" onClick={() => setRetry((value) => value + 1)}>Повторить</button> : null}</div>;
 
     const order = data.order;
     const status = statusOf(order);
     const mine = admin ? 'manager' : 'customer';
+    const peer = admin ? order.customer?.label || order.email || `Пользователь №${order.userId}` : 'Менеджер Геймворд';
     return <div className={style.conversation}>
-        <section className={style.summary}>
+        <header className={style.workspaceHead}>
+            <button type="button" className={style.back} onClick={onBack} aria-label={backLabel}><BackIcon/><span>{backLabel}</span></button>
+            <div className={style.workspaceTitle}><strong>Заказ №{order.id}</strong><span>{order.pageTitle || status.label}</span></div>
+            <button type="button" className={style.detailsToggle} aria-expanded={summaryOpen} aria-controls={`order-summary-${order.id}`}
+                onClick={() => setSummaryOpen((value) => !value)}>К составу<ChevronIcon/></button>
+        </header>
+        {summaryOpen ? <button type="button" className={style.summaryShade} aria-label="Скрыть состав заказа" onClick={() => setSummaryOpen(false)}/> : null}
+        <section id={`order-summary-${order.id}`} aria-label="Состав заказа" className={`${style.summary} ${summaryOpen ? style.summaryOpen : ''}`}>
             <div className={style.orderHeading}><span>Заказ №{order.id}</span><span className={style.status}>{status.label}</span></div>
-            <h1>{order.pageTitle || 'Ваш заказ'}</h1>
+            <div className={style.summaryBrand}><span className={style.brandMark}>{order.type === 'steam_topup' ? 'S' : 'GW'}</span><h1>{order.pageTitle || 'Ваш заказ'}</h1></div>
             <div className={style.positions}>{data.positions?.map((position) => <div key={position.id}>
-                <span>{position.name}{position.quantity > 1 ? ` × ${position.quantity}` : ''}</span><span>{formatMoney(position.sum)}</span>
+                <span>{position.name}{position.quantity > 1 ? ` × ${position.quantity}` : ''}</span><strong>{formatMoney(position.sum)}</strong>
             </div>)}</div>
             <div className={style.total}><span>Итого</span><strong>{formatMoney(order.total)}</strong></div>
             {order.status === 'awaiting_payment' && order.paymentUrl ? <a className={style.pay} href={order.paymentUrl}
-                target="_blank" rel="noreferrer">Оплатить заказ</a> : null}
+                target="_blank" rel="noreferrer">Перейти к оплате</a> : null}
             <OrderCodes codes={data.codes}/>
             {admin ? <details className={style.contactDetails}><summary>Данные заказа и покупателя</summary>
-                <p>ID аккаунта: {order.userId}</p><p>{order.contact}</p><p>{order.email}</p><p>{order.accountData}</p>
+                <p>{peer}</p><p>ID аккаунта: {order.userId}</p>{order.contactChannel !== 'chat' ? <p>{order.contact}</p> : null}
+                <p>{order.customer?.email || order.email}</p><p>{order.accountData}</p>
             </details> : null}
         </section>
         <section className={style.chat} aria-label="Чат заказа">
-            <header className={style.chatHead}><div><strong>Чат заказа</strong><span>{data.closed
-                ? 'Общение закрыто' : <>{order.chatActive ? <ChatIndicator/> : null}{admin ? 'Покупатель' : 'Менеджер Геймворд'}</>}</span></div>
-                {admin && !data.closed ? <button type="button" disabled={closing} onClick={close}>{closing ? 'Закрываем…' : 'Закрыть общение'}</button> : null}
+            <header className={style.chatHead}>
+                <span className={style.peerAvatar}><BubbleIcon/></span>
+                <div className={style.peer}><strong>{peer}</strong><span>{order.chatActive ? <ChatIndicator/> : null}{data.closed ? 'Общение закрыто' : 'Чат заказа'}</span></div>
+                {order.status === 'awaiting_payment' && order.paymentUrl && !admin ? <a className={style.quickPay} href={order.paymentUrl} target="_blank" rel="noreferrer">Оплатить заказ</a> : null}
+                {admin && !data.closed ? <button type="button" className={style.closeButton} disabled={closing} onClick={close} aria-label="Закрыть общение"><CheckIcon/>{closing ? 'Закрываем…' : 'Закрыть'}</button> : null}
             </header>
             <div className={style.messages} ref={scrollRef} role="log" aria-label="Сообщения"
                 onScroll={(event) => {const node = event.currentTarget; bottomRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < 70;}}>
-                {hasOlder ? <button type="button" className={style.older} disabled={historyBusy} onClick={loadOlder}>{historyBusy ? 'Загружаем…' : 'Более ранние сообщения'}</button> : null}
-                {!messages.length ? <div className={style.empty}><span className={style.emptyIcon}>✉</span><strong>Обсудим ваш заказ здесь</strong>
-                    <p>{admin ? 'Напишите покупателю — сообщение появится у него в заказе.' : 'Напишите менеджеру. Вся переписка сохранится в заказе.'}</p></div> : null}
-                {messages.map((message) => <article key={message.id} className={`${style.message} ${message.sender === mine ? style.mine : ''}`}>
-                    <span className={style.author}>{message.sender === mine ? 'Вы' : message.sender === 'manager' ? 'Менеджер' : 'Покупатель'}</span>
-                    <p>{message.text}</p><time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>
-                </article>)}
+                <div className={style.messageFlow}>
+                    {hasOlder ? <button type="button" className={style.older} disabled={historyBusy} onClick={loadOlder}>{historyBusy ? 'Загружаем…' : 'Более ранние сообщения'}</button> : null}
+                    {!messages.length ? <div className={style.empty}><BubbleIcon className={style.emptyIcon}/><strong>Всё по заказу — в одном чате</strong>
+                        <p>{admin ? 'Напишите покупателю — сообщение появится у него в заказе.' : 'Задайте вопрос менеджеру. Переписка останется здесь.'}</p></div> : null}
+                    {messages.map((message, index) => {
+                        const previous = messages[index - 1];
+                        const next = messages[index + 1];
+                        const day = new Date(message.createdAt).toDateString();
+                        const newDay = !previous || new Date(previous.createdAt).toDateString() !== day;
+                        const groupStart = newDay || previous.sender !== message.sender || new Date(message.createdAt) - new Date(previous.createdAt) > 300000;
+                        const groupEnd = !next || next.sender !== message.sender || new Date(next.createdAt) - new Date(message.createdAt) > 300000 || new Date(next.createdAt).toDateString() !== day;
+                        const dayLabel = day === new Date().toDateString() ? 'Сегодня' : new Date(message.createdAt).toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'});
+                        return <React.Fragment key={message.id}>
+                            {newDay ? <div className={style.day}><span>{dayLabel}</span></div> : null}
+                            <article data-message-id={message.id} className={`${style.message} ${message.sender === mine ? style.mine : ''} ${groupStart ? style.groupStart : ''} ${groupEnd ? style.groupEnd : ''}`}>
+                                <p><span>{message.text}</span><span className={style.messageMeta}><time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>{message.sender === mine ? <CheckIcon aria-hidden="true"/> : null}</span></p>
+                            </article>
+                        </React.Fragment>;
+                    })}
+                </div>
             </div>
-            {data.closed ? <p className={style.closedNote}>Новое сообщение снова откроет общение. Статус заказа сохранится.</p> : null}
+            {data.closed ? <p className={style.closedNote}>Общение закрыто. Новое сообщение снова откроет общение.</p> : null}
             {error ? <p className={style.error} role="alert">{error}</p> : null}
             <form className={style.composer} onSubmit={send}>
-                <textarea aria-label="Сообщение" placeholder="Напишите сообщение…" value={draft} maxLength={4000} rows={2}
+                <textarea ref={textareaRef} aria-label="Сообщение" placeholder="Сообщение…" value={draft} maxLength={4000} rows={1}
                     onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
                         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {event.preventDefault(); send(event);}
                     }}/>
-                <button type="submit" disabled={sending || !draft.trim()} aria-label="Отправить сообщение">{sending ? '…' : '↑'}</button>
+                <button type="submit" disabled={sending || !draft.trim()} aria-label="Отправить сообщение">{sending ? '…' : <SendIcon/>}</button>
             </form>
         </section>
     </div>;
@@ -191,12 +240,12 @@ export function OrderConversation({orderId, admin = false, onChange}) {
 export default function OrderChat() {
     const {orderId} = useParams();
     const navigate = useNavigate();
+    const viewport = useChatViewport();
     const {contentSafeAreaInset, safeAreaInset} = useAppInsets();
     const isGuest = useSessionStore((state) => state.account?.kind !== 'user');
     const openLogin = useSessionStore((state) => state.openLogin);
-    return <main className={style.page} style={{paddingTop: `calc(${contentSafeAreaInset.top}px + 24px)`, paddingBottom: `calc(${safeAreaInset.bottom}px + 100px)`}}>
-        <button type="button" className={style.back} onClick={() => navigate('/history')}>‹ Мои заказы</button>
+    return <div className={style.page} style={{...viewport, '--chat-safe-top': `${contentSafeAreaInset.top}px`, '--chat-safe-bottom': `${safeAreaInset.bottom}px`}}>
         {isGuest ? <div className={style.loading}>Войдите, чтобы открыть заказ.<button type="button" onClick={() => openLogin('order')}>Войти</button></div>
-            : <OrderConversation key={orderId} orderId={orderId}/>}
-    </main>;
+            : <OrderConversation key={orderId} orderId={orderId} onBack={() => navigate('/history')}/>}
+    </div>;
 }

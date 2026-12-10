@@ -103,7 +103,7 @@ export default function App() {
             <main className={style.content}>
                 <AppRoutes sections={maintenanceSections}/>
             </main>
-            {(pageId === null || isStandalone) && !/^\/(orders\/|history$|more$)/.test(pathname) || pathname === '/pay' ? null : <NavBar/>}
+            {pathname.startsWith('/orders/') || (pageId === null || isStandalone) && !/^\/(orders\/|history$|more$)/.test(pathname) || pathname === '/pay' ? null : <NavBar/>}
             <LoginSheet/>
         </div>
     );

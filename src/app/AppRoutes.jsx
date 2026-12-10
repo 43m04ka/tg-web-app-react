@@ -170,7 +170,7 @@ export default function AppRoutes({sections}) {
                 <Route path="/checkout" element={<RequirePage><Checkout/></RequirePage>}/>
                 <Route path="/more" element={<RequirePage><More/></RequirePage>}/>
                 <Route path="/favorites" element={<RequirePage><Favorites/></RequirePage>}/>
-                <Route path="/history" element={<RequirePage><OrderHistory/></RequirePage>}/>
+                <Route path="/history" element={<OrderHistory/>}/>
                 <Route path="/info/:slug" element={<TextPage section="page"/>}/>
                 <Route path="/articles" element={<Journal/>}/>
                 <Route path="/articles/:slug" element={<JournalArticle section="article"/>}/>

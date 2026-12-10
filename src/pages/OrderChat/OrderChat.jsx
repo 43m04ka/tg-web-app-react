@@ -11,6 +11,7 @@ import {useChatViewport} from './useChatViewport';
 import ChatAttachment, {fileSize} from './ChatAttachment';
 import AttachmentPicker from './AttachmentPicker';
 import style from './OrderChat.module.scss';
+import ManagerPresence from './ManagerPresence';
 
 export const mergeMessages = (previous, incoming) => [...new Map([...previous, ...incoming]
     .map((message) => [message.id, message])).values()].sort((a, b) => a.id - b.id);
@@ -22,6 +23,8 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const [data, setData] = useState(null);
     const [summaryOpen, setSummaryOpen] = useState(false);
     const textareaRef = useRef(null);
+    const measureRef = useRef(null);
+    const [stacked, setStacked] = useState(false);
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
     const [pendingFiles, setPendingFiles] = useState([]);
@@ -64,7 +67,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         if (selected.some((item) => !item.size || item.size > 25 * 1024 * 1024)) {setComposeError('Выберите непустые файлы до 25 МБ каждый'); return;}
         if ([...pendingRef.current.map((item) => item.file), ...selected].reduce((sum, item) => sum + item.size, 0) > 50 * 1024 * 1024) {setComposeError('Общий размер вложений — до 50 МБ'); return;}
         const next = [...pendingRef.current, ...selected.map((item) => ({key: messageKey(), file: item,
-            preview: item.type.startsWith('image/') ? URL.createObjectURL(item) : ''}))];
+            preview: /^(image|video)\//.test(item.type) ? URL.createObjectURL(item) : ''}))];
         pendingRef.current = next; setPendingFiles(next); setComposeError('');
     };
 
@@ -199,15 +202,22 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const resizeInput = useCallback(() => {
         const node = textareaRef.current;
         if (!node) return;
+        const measure = measureRef.current;
+        if (!measure) return;
+        measure.style.width = `${node.getBoundingClientRect().width}px`;
+        measure.value = node.value;
+        measure.style.height = '0px';
+        const nextStacked = measure.scrollHeight > 70;
+        setStacked(nextStacked);
         node.style.height = '0px';
-        const limit = Math.max(60, Math.min(160, (window.visualViewport?.height || window.innerHeight) * .28));
-        const height = Math.min(limit, Math.max(40, node.scrollHeight + 2));
+        const limit = Math.max(82, Math.min(102, (window.visualViewport?.height || window.innerHeight) * .28));
+        const height = Math.min(limit, Math.max(nextStacked ? 82 : 42, node.scrollHeight + 2));
         node.style.height = `${height}px`;
         node.style.overflowY = node.scrollHeight > height ? 'auto' : 'hidden';
         if (bottomRef.current && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }, []);
 
-    useLayoutEffect(resizeInput, [draft, Boolean(data), resizeInput]);
+    useLayoutEffect(resizeInput, [draft, ready, stacked, resizeInput]);
     useEffect(() => {
         window.addEventListener('resize', resizeInput);
         window.visualViewport?.addEventListener('resize', resizeInput);
@@ -250,7 +260,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         <section className={style.chat} aria-label="Чат заказа">
             <header className={style.chatHead}>
                 <span className={style.peerAvatar}><BubbleIcon/></span>
-                <div className={style.peer}><strong>{peer}</strong><span>{order.chatActive ? <ChatIndicator/> : null}{data.closed ? 'Общение закрыто' : 'Чат заказа'}</span></div>
+                <div className={style.peer}><strong>{peer}</strong>{!admin ? <ManagerPresence presence={data.managerPresence}/> : <span>{order.chatActive ? <ChatIndicator/> : null}{data.closed ? 'Общение закрыто' : 'Чат заказа'}</span>}</div>
                 {order.status === 'awaiting_payment' && order.paymentUrl && !admin ? <a className={style.quickPay} href={order.paymentUrl} target="_blank" rel="noreferrer">Оплатить заказ</a> : null}
                 {admin && !data.closed ? <button type="button" className={style.closeButton} disabled={closing} onClick={close} aria-label="Закрыть общение"><CheckIcon/>{closing ? 'Закрываем…' : 'Закрыть'}</button> : null}
             </header>
@@ -268,13 +278,18 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
                         const groupStart = newDay || previous.sender !== message.sender || new Date(message.createdAt) - new Date(previous.createdAt) > 300000;
                         const groupEnd = !next || next.sender !== message.sender || new Date(next.createdAt) - new Date(message.createdAt) > 300000 || new Date(next.createdAt).toDateString() !== day;
                         const dayLabel = day === new Date().toDateString() ? 'Сегодня' : new Date(message.createdAt).toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'});
+                        const media = (message.attachments || []).filter((item) => item.kind !== 'file');
+                        const files = (message.attachments || []).filter((item) => item.kind === 'file');
+                        const meta = <span className={style.messageMeta}><time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>{message.sender === mine ? <CheckIcon aria-hidden="true"/> : null}</span>;
                         return <React.Fragment key={message.id}>
                             {newDay ? <div className={style.day}><span>{dayLabel}</span></div> : null}
                             <article data-message-id={message.id} className={`${style.message} ${message.sender === mine ? style.mine : ''} ${groupStart ? style.groupStart : ''} ${groupEnd ? style.groupEnd : ''} ${message.attachments?.length ? style.withAttachments : ''}`}>
-                                {message.attachments?.length ? <div className={`${style.attachments} ${message.attachments.length > 1 && message.attachments.every((item) => item.kind === 'image') ? style.gallery : ''}`}>
-                                    {message.attachments.map((item) => <ChatAttachment key={item.id} file={item} orderId={orderId} admin={admin} onLoad={mediaLoaded}/>)}
+                                {media.length ? <div className={`${style.attachments} ${media.length > 1 ? style.gallery : ''}`} data-count={media.length}>
+                                    {media.map((item) => <ChatAttachment key={item.id} file={item} orderId={orderId} admin={admin} onLoad={mediaLoaded} compact={media.length > 1}/>)}
                                 </div> : null}
-                                <p className={!message.text ? style.onlyMeta : undefined}>{message.text ? <span>{message.text}</span> : null}<span className={style.messageMeta}><time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>{message.sender === mine ? <CheckIcon aria-hidden="true"/> : null}</span></p>
+                                {message.text ? <p><span>{message.text}</span>{!files.length ? meta : null}</p> : null}
+                                {files.length ? <div className={style.documents}>{files.map((item) => <ChatAttachment key={item.id} file={item} orderId={orderId} admin={admin} onLoad={mediaLoaded}/>)}</div> : null}
+                                {!message.text || files.length ? <p className={style.onlyMeta}>{meta}</p> : null}
                             </article>
                         </React.Fragment>;
                     })}
@@ -284,13 +299,14 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
             {error || composeError ? <p className={style.error} role="alert">{composeError || error}</p> : null}
             {pendingFiles.length ? <div className={style.attachmentDrafts} aria-label="Выбранные вложения">
                 {pendingFiles.map((item) => <div key={item.key} className={style.attachmentDraft}>
-                    {item.preview ? <img src={item.preview} alt=""/> : <FileIcon/>}
+                    {item.preview ? (item.file.type.startsWith('video/') ? <video src={item.preview} muted playsInline preload="metadata"/> : <img src={item.preview} alt=""/>) : <FileIcon/>}
                     <span><strong>{item.file.name}</strong><small>{fileSize(item.file.size)}</small></span>
                     <button type="button" disabled={sending} aria-label={`Убрать из сообщения ${item.file.name}`} onClick={() => discardFile(item.key)}><CloseIcon/></button>
                 </div>)}
             </div> : null}
-            <form className={style.composer} onSubmit={send}>
-                <AttachmentPicker disabled={sending} onChange={pickFiles}/>
+            <form className={style.composer} data-stacked={stacked} onSubmit={send}>
+                <AttachmentPicker stacked={stacked} disabled={sending} onChange={pickFiles}/>
+                <textarea ref={measureRef} className={style.measure} aria-hidden="true" tabIndex={-1} readOnly/>
                 <textarea ref={textareaRef} aria-label="Сообщение" placeholder="Сообщение…" value={draft} maxLength={4000} rows={1}
                     onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
                         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {event.preventDefault(); send(event);}

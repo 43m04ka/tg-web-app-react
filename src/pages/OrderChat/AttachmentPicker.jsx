@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {FileIcon, PaperclipIcon, PhotoIcon} from './ChatIcons';
+import {CloseIcon, FileIcon, PaperclipIcon, PhotoIcon} from './ChatIcons';
 import style from './AttachmentPicker.module.scss';
 
-export default function AttachmentPicker({disabled, onChange}) {
+export default function AttachmentPicker({disabled, onChange, stacked}) {
     const [open, setOpen] = useState(false);
     const root = useRef(null);
     const trigger = useRef(null);
@@ -34,10 +34,10 @@ export default function AttachmentPicker({disabled, onChange}) {
     };
 
     return <div ref={root} className={style.picker}>
-        <button ref={trigger} type="button" className={style.trigger} disabled={disabled} aria-label="Прикрепить файл"
+        <button ref={trigger} type="button" className={style.trigger} data-stacked={stacked} data-open={open} disabled={disabled} aria-label="Прикрепить файл"
             aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((value) => !value)} onKeyDown={(event) => {
                 if (event.key === 'ArrowDown') {event.preventDefault(); setOpen(true); requestAnimationFrame(() => panel.current?.querySelector('[role="menuitem"]')?.focus({preventScroll: true}));}
-            }}><PaperclipIcon/></button>
+            }}><span className={style.clip}><PaperclipIcon/></span><span className={style.cross}><CloseIcon/></span></button>
         <div ref={panel} className={style.panel} data-open={open} role="menu" aria-label="Прикрепить" aria-hidden={!open} onKeyDown={navigate}><div className={style.inner}><div className={style.items}>
             <button type="button" role="menuitem" aria-label="Фото и видео" tabIndex={open ? 0 : -1} className={style.item} onClick={() => choose(media)}>
                 <span className={style.icon}><PhotoIcon/></span><span className={style.label}><strong>Фото и видео</strong><small>Выбрать медиа</small></span>

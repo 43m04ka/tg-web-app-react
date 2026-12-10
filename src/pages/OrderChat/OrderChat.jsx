@@ -22,6 +22,20 @@ const messageKey = () => window.crypto?.randomUUID?.() || `chat_${Date.now()}_${
 const timeOf = (value) => new Date(value).toLocaleString('ru-RU', {hour: '2-digit', minute: '2-digit'});
 const excerpt = (message) => Array.from(message.text || message.attachments?.map((file) => file.name).join(', ') || 'Вложение').slice(0, 180).join('');
 
+function ReplyDraft({target, mine, admin, onJump, onCancel, slotRef}) {
+    const [lastTarget, setLastTarget] = useState(target);
+    useLayoutEffect(() => {if (target) setLastTarget(target);}, [target]);
+    const reply = target || lastTarget;
+    return <div ref={slotRef} className={style.replySlot} data-open={Boolean(target)} aria-hidden={!target}>
+        <div className={style.replyClip}>
+            {reply ? <div className={style.replyDraft} role="region" aria-label="Ответ на сообщение">
+                <button type="button" className={style.replyPreview} tabIndex={target ? 0 : -1} onClick={() => onJump(reply.id)}><ReplyIcon/><span><strong>Ответ {reply.sender === mine ? 'на ваше сообщение' : admin ? 'покупателю' : 'менеджеру'}</strong><small>{reply.text}</small></span></button>
+                <button type="button" className={style.cancelReply} tabIndex={target ? 0 : -1} aria-label="Отменить ответ" onClick={onCancel}><CloseIcon/></button>
+            </div> : null}
+        </div>
+    </div>;
+}
+
 export function OrderConversation({orderId, admin = false, onChange, onBack, backLabel = 'Мои заказы'}) {
     const [data, setData] = useState(null);
     const [summaryOpen, setSummaryOpen] = useState(false);
@@ -31,6 +45,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const [expanded, setExpanded] = useState(false);
     const [canExpand, setCanExpand] = useState(false);
     const [replyTarget, setReplyTarget] = useState(null);
+    const replySlotRef = useRef(null);
     const [highlighted, setHighlighted] = useState(null);
     const highlightTimer = useRef(null);
     const shrinkTimer = useRef(null);
@@ -272,16 +287,18 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         const otherHeight = chat ? [...chat.children].filter((child) => child !== form && child !== scrollRef.current)
             .reduce((sum, child) => sum + child.getBoundingClientRect().height, 0) : 0;
         const panelHeight = form.querySelector('[role="menu"]')?.getBoundingClientRect().height || 0;
-        const available = chat ? Math.max(88, chat.clientHeight - otherHeight - padding - panelHeight - 40) : 500;
-        const controls = expanded && available < 128 ? (available < 108 ? [24, 4, 28] : [28, 6, 34]) : [32, 8, 40];
+        const budget = chat ? chat.clientHeight - otherHeight - padding - panelHeight : 540;
+        const available = Math.max(88, budget - 40);
+        form.style.setProperty('--input-max-height', `${available}px`);
+        const controls = available < 128 ? (available < 108 ? [24, 4, 28] : [28, 6, 34]) : [32, 8, 40];
         form.style.setProperty('--chat-control-size', `${controls[0]}px`);
         form.style.setProperty('--chat-control-inset', `${controls[1]}px`);
         form.style.setProperty('--chat-control-step', `${controls[2]}px`);
         setCanExpand(expanded || naturalHeight >= 126);
         const desired = expanded ? (window.visualViewport?.height || window.innerHeight) * 2 / 3 - 2 : naturalHeight;
-        const height = expanded ? Math.max(86, Math.min(desired, available - 2)) : naturalHeight;
+        const height = expanded ? Math.max(86, desired) : naturalHeight;
         form.style.setProperty('--input-target-height', `${height + 2}px`);
-        node.style.overflowY = node.scrollHeight > height ? 'auto' : 'hidden';
+        node.style.overflowY = node.scrollHeight > Math.min(height, available - 2) ? 'auto' : 'hidden';
         updateTextEdges();
         if (bottomRef.current && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }, [updateTextEdges, expanded]);
@@ -293,6 +310,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
         const observer = new ResizeObserver(resizeInput);
         const panel = node.form.querySelector('[role="menu"]');
         if (panel) observer.observe(panel);
+        if (replySlotRef.current) observer.observe(replySlotRef.current);
         if (scrollRef.current?.parentElement) observer.observe(scrollRef.current.parentElement);
         return () => observer.disconnect();
     }, [ready, resizeInput]);
@@ -383,10 +401,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
             </div>
             {data.closed ? <p className={style.closedNote}>Общение закрыто. Новое сообщение снова откроет общение.</p> : null}
             {error || composeError ? <p className={style.error} role="alert">{composeError || error}</p> : null}
-            {replyTarget ? <div className={style.replyDraft} role="region" aria-label="Ответ на сообщение">
-                <button type="button" className={style.replyPreview} onClick={() => jumpToMessage(replyTarget.id)}><ReplyIcon/><span><strong>Ответ {replyTarget.sender === mine ? 'на ваше сообщение' : admin ? 'покупателю' : 'менеджеру'}</strong><small>{replyTarget.text}</small></span></button>
-                <button type="button" className={style.cancelReply} aria-label="Отменить ответ" onClick={() => setReplyTarget(null)}><CloseIcon/></button>
-            </div> : null}
+            <ReplyDraft target={replyTarget} mine={mine} admin={admin} onJump={jumpToMessage} onCancel={() => setReplyTarget(null)} slotRef={replySlotRef}/>
             {pendingFiles.length ? <div className={style.attachmentTray}><div ref={draftsRef} className={style.attachmentDrafts} aria-label="Выбранные вложения" data-before={draftEdges.before} data-after={draftEdges.after}>
                 {pendingFiles.map((item) => <div key={item.key} className={style.attachmentDraft}>
                     {item.preview ? (item.file.type.startsWith('video/') ? <video src={item.preview} muted playsInline preload="metadata"/> : <img src={item.preview} alt=""/>) : <FileIcon/>}

@@ -1,6 +1,7 @@
 import React from 'react';
 
 const paths = {
+    up: 'm6 15 6-6 6 6',
     reply: 'M9 10H5l5-5m-5 5 5 5m-5-5h10a5 5 0 0 1 5 5v4',
     attach: 'm21 11-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.4-8.4',
     flag: 'M4 22V3m0 1c5-4 9 4 15 0v11c-6 4-10-4-15 0',

@@ -9,4 +9,11 @@ export const shortDate = (value) => {
     const date = value ? new Date(value) : null;
     return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'}) : '';
 };
+export const commentTime = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toDateString() === new Date().toDateString()
+        ? date.toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'})
+        : shortDate(value);
+};
 export const mergeComments = (current, added) => [...new Map([...current, ...added].map((item) => [item.id, item])).values()];

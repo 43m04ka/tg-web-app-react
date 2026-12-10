@@ -1,3 +1,5 @@
+import ChatIndicator from '../../shared/ui/ChatIndicator/ChatIndicator';
+import {useActiveChatIds} from '../../shared/hooks/useChatActivity';
 import React, {useCallback, useMemo, useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useSessionStore} from '../../store/useSessionStore';
@@ -21,6 +23,7 @@ import {useOpenSections} from './MaintenanceScope';
 import style from './TopBar.module.scss';
 
 export default function TopBar({onSearchOpenChange}) {
+    const activeChats = useActiveChatIds();
     const navigate = useNavigate();
     const {pathname} = useLocation();
     const {botType} = usePlatform();
@@ -198,7 +201,7 @@ export default function TopBar({onSearchOpenChange}) {
                         onOpen={() => go('/more')}
                         aria-label="Профиль"
                     >
-                        <UserIcon className={style.actionIcon}/>
+                        <UserIcon className={style.actionIcon}/>{activeChats.length ? <ChatIndicator floating/> : null}
                     </RouteLink>
                     <MenuDrop groups={menu} onSelect={selectMenuItem} compact/>
                 </div>

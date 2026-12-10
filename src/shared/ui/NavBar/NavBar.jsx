@@ -1,3 +1,5 @@
+import ChatIndicator from '../ChatIndicator/ChatIndicator';
+import {useActiveChatIds} from '../../hooks/useChatActivity';
 import {pageRoute} from '../../lib/pageRoutes';
 import React, {useCallback} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
@@ -22,6 +24,7 @@ const TABS = [
 ];
 
 export default function NavBar() {
+    const activeChats = useActiveChatIds();
     const navigate = useNavigate();
     const {pathname, state} = useLocation();
     const {safeAreaInset, isKeyboardOpen} = useAppInsets();
@@ -74,6 +77,7 @@ export default function NavBar() {
             >
                 <span className={style.iconBox}>
                     <Icon className={style.icon}/>
+                    {path === '/more' && activeChats.length > 0 ? <ChatIndicator floating/> : null}
                     {badge ? <span className={style.badge}>{badge > 99 ? '99+' : badge}</span> : null}
                 </span>
                 <span className={style.label}>{label}</span>

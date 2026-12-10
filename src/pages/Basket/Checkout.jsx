@@ -1,4 +1,3 @@
-import {nativeContact, needsPhoneContact, orderContactChannel, PHONE_CHANNELS} from '../../shared/lib/orderContact';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../store/useSessionStore';
@@ -51,15 +50,6 @@ import {useAccountEmail} from '../../shared/hooks/useAccountEmail';
 import AdditionalContacts, {additionalContactsText, additionalContactsValid} from './AdditionalContacts';
 
 const FORM_KEY = 'checkout:form';
-
-const fullName = (user) => `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
-
-const contactHint = (user) => {
-    if (user?.platform === 'vk') return `Напишем в VK — ${fullName(user) || 'вам в личные сообщения'}`;
-    if (user?.username) return `Напишем в Telegram — @${user.username}`;
-
-    return 'Напишем в Telegram — в этот же чат с ботом';
-};
 
 function PaymentOption({method, total, isActive, onSelect}) {
     const isAvailable = isMethodAvailable(method, total);
@@ -177,15 +167,13 @@ export default function Checkout() {
 
     const saved = useMemo(() => recallView(FORM_KEY) || {}, []);
 
-    const hasNativeContact = Boolean(nativeContact(user));
-    const phoneOnly = needsPhoneContact(user, platform);
 
     const [method, setMethod] = useState(saved.method || 'sbp');
     const [accountKind, setAccountKind] = useState(saved.accountKind || ACCOUNT_KINDS.NEW);
     const [accountValues, setAccountValues] = useState(saved.accountValues || {});
-    const [selectedChannel, setChannel] = useState(() => findChannel(saved.channel).key);
-    const channel = orderContactChannel(selectedChannel, phoneOnly);
-    const [contactValue, setContactValue] = useState(saved.contactValue || '');
+    const [selectedChannel, setChannel] = useState(() => findChannel(saved.chatContactChannel).key);
+    const channel = selectedChannel;
+    const [contactValue, setContactValue] = useState(saved.contactValue || user?.username || '');
     const [extraContacts, setExtraContacts] = useState(saved.extraContacts || []);
     const [email, setEmail] = useState(saved.email || '');
     useAccountEmail(setEmail);
@@ -220,7 +208,7 @@ export default function Checkout() {
     }, [userId, loadCart]);
 
     useEffect(() => {
-        rememberView(FORM_KEY, {method, accountKind, accountValues, channel, contactValue, email, extraContacts});
+        rememberView(FORM_KEY, {method, accountKind, accountValues, channel, chatContactChannel: channel, contactValue, email, extraContacts});
     }, [method, accountKind, accountValues, channel, contactValue, email, extraContacts]);
 
     const total = quote?.total ?? 0;
@@ -279,11 +267,11 @@ export default function Checkout() {
     const needsEmail = selected.requiresEmail;
     const isOnline = selected.flow === 'auto';
 
-    const primaryChannel = hasNativeContact ? user.platform === 'vk' ? 'vk' : 'telegram' : channel;
-    const contact = [hasNativeContact ? nativeContact(user) : formatContact(channel, contactValue),
+    const primaryChannel = channel;
+    const contact = [formatContact(channel, contactValue),
         ...additionalContactsText(extraContacts, primaryChannel)].join('\n');
 
-    const isContactReady = (hasNativeContact || isContactValid(channel, contactValue))
+    const isContactReady = isContactValid(channel, contactValue)
         && additionalContactsValid(extraContacts, primaryChannel);
     const isEmailReady = !needsEmail || isEmailValid(email);
     const isAccountReady = isAccountFilled(orderPageType, accountKind, accountValues);
@@ -309,9 +297,7 @@ export default function Checkout() {
 
         hapticImpact('medium');
 
-        const handle = hasNativeContact
-            ? user?.username
-            : (channel === 'telegram' ? contactHandle(channel, contactValue) : undefined);
+        const handle = user?.username || (channel === 'telegram' ? contactHandle(channel, contactValue) : undefined);
 
         const vkMessagesAllowed = await askMessages();
 
@@ -326,6 +312,7 @@ export default function Checkout() {
             vkMessagesAllowed,
             pageId,
             contact,
+            contactChannel: channel,
             username: handle || undefined,
             accountData: isTurkeyCodes
                 ? 'Выдача кодами пополнения PS Store (Турция), аккаунт не требуется.'
@@ -352,7 +339,7 @@ export default function Checkout() {
             total
         });
     }, [
-        accountKind, accountValues, askMessages, channel, contact, contactValue, email, flow, hasNativeContact,
+        accountKind, accountValues, askMessages, channel, contact, contactValue, email, flow,
         isReady, isTurkeyCodes, isVk, method, pageId, pageItems, pageType, platform, quote, selected, total, user, vkGroupId
     ]);
 
@@ -443,29 +430,8 @@ export default function Checkout() {
                     <h2 className={style.blockTitle}>Связь с вами</h2>
 
                     <div className={style.card}>
-                        {hasNativeContact ? (
-                            <>
-                                <p className={style.hint}>{contactHint(user)}</p>
-                                {user?.platform === 'vk' ? <p className={style.hint}>{VK_MESSAGES_NOTE}</p> : null}
-                            </>
-                        ) : (
-                            <>
-                                {platform === 'tg' ? (
-                                    <p className={style.hint}>
-                                        Ваш @username Telegram недоступен. Укажите телефон или WhatsApp для связи с вами.
-                                    </p>
-                                ) : null}
-
-                                <ContactField
-                                    channel={channel}
-                                    value={contactValue}
-                                    isTouched={isTouched}
-                                    allowedChannels={phoneOnly ? PHONE_CHANNELS : undefined}
-                                    onChannel={setChannel}
-                                    onChange={setContactValue}
-                                />
-                            </>
-                        )}
+                        <ContactField channel={channel} value={contactValue} isTouched={isTouched}
+                            onChannel={setChannel} onChange={setContactValue}/>
 
                         <AdditionalContacts contacts={extraContacts} primary={primaryChannel}
                             onChange={setExtraContacts} isTouched={isTouched} styles={style}/>

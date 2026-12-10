@@ -11,6 +11,7 @@ import More from '../pages/More/More';
 import Product from '../pages/Product/Product';
 import Favorites from '../pages/Account/Favorites';
 import OrderHistory from '../pages/Account/OrderHistory';
+import OrderChat from '../pages/OrderChat/OrderChat';
 import Reviews from '../pages/Reviews/Reviews';
 import ReviewForm from '../pages/Reviews/ReviewForm';
 import Steam from '../pages/Steam/Steam';
@@ -140,6 +141,7 @@ export default function AppRoutes({sections}) {
             className={`${style.stage} ${isLeaving ? style.leaving : ''}`}
         >
             <Routes location={shown}>
+                <Route path="/orders/:orderId" element={<OrderChat/>}/>
                 {(pages || []).filter(p => !['/', '/main', '/steam', '/services'].includes(pageRoute(p))).map(p => (
                     <Route key={`page-${p.id}`} path={pageRoute(p)} element={p.type === 'steam'
                         ? <RequireStandalonePage type="steam"><Steam/></RequireStandalonePage>

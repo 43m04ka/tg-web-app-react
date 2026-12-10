@@ -6,6 +6,7 @@ import DesktopSearch from './pages/Search/DesktopSearch';
 import DesktopBasket from './pages/Basket/DesktopBasket';
 import DesktopCheckout from './pages/Basket/DesktopCheckout';
 import DesktopMore from './pages/Account/DesktopMore';
+import OrderChat from '../pages/OrderChat/OrderChat';
 import DesktopFavorites from './pages/Account/DesktopFavorites';
 import DesktopHistory from './pages/Account/DesktopHistory';
 import Reviews from '../pages/Reviews/Reviews';
@@ -114,6 +115,7 @@ export default function DesktopRoutes({sections}) {
             <Route path="/search" element={<EnsurePage><DesktopSearch/></EnsurePage>}/>
             <Route path="/basket" element={<EnsurePage><DesktopBasket/></EnsurePage>}/>
             <Route path="/checkout" element={<EnsurePage><DesktopCheckout/></EnsurePage>}/>
+            <Route path="/orders/:orderId" element={<OrderChat/>}/>
             <Route path="/more" element={<EnsurePage><DesktopMore/></EnsurePage>}/>
             <Route path="/favorites" element={<EnsurePage><DesktopFavorites/></EnsurePage>}/>
             <Route path="/history" element={<EnsurePage><DesktopHistory/></EnsurePage>}/>

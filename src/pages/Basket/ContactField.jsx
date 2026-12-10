@@ -37,7 +37,7 @@ export default function ContactField({channel, value, isTouched, onChannel, onCh
                 })}
             </div> : null}
 
-            <label key={active.key} className={`${style.field} ${style.contactField}`}>
+            {active.key === 'chat' ? <p className={style.contactNote}>{active.note}</p> : <label key={active.key} className={`${style.field} ${style.contactField}`}>
                 <span className={style.fieldLabel}>{active.label}</span>
 
                 <span className={`${style.contactInput} ${isBad ? style.contactInputBad || style.inputBad : ''}`}>
@@ -64,7 +64,7 @@ export default function ContactField({channel, value, isTouched, onChannel, onCh
                 <span className={`${style.contactNote} ${isBad ? style.contactNoteBad : ''}`}>
                     {isBad ? active.error : active.note}
                 </span>
-            </label>
+            </label>}
         </div>
     );
 }

@@ -1,3 +1,5 @@
+import ChatIndicator from '../../../shared/ui/ChatIndicator/ChatIndicator';
+import {useActiveChatIds} from '../../../shared/hooks/useChatActivity';
 import React, {useCallback, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore} from '../../../store/useSessionStore';
@@ -36,6 +38,7 @@ const pluralOrders = (count) => {
 };
 
 export default function DesktopMore() {
+    const activeChats = useActiveChatIds();
     const navigate = useNavigate();
 
     const user = useSessionStore((state) => state.user);
@@ -122,7 +125,7 @@ export default function DesktopMore() {
                             ) : (
                                 <span className={style.statValue}>{stat.value === null ? '—' : stat.value}</span>
                             )}
-                            <span className={style.statLabel}>{stat.label}</span>
+                            <span className={style.statLabel}>{stat.label}{stat.key === 'orders' && activeChats.length ? <ChatIndicator/> : null}</span>
                         </button>
                     ))}
                 </div>
@@ -214,7 +217,7 @@ export default function DesktopMore() {
                                             type="button"
                                             className={style.order}
                                             style={{'--i': index}}
-                                            onClick={() => navigate('/history')}
+                                            onClick={() => navigate(`/orders/${order.id}`)}
                                         >
                                             <span
                                                 className={isSteamOrder(order)
@@ -225,7 +228,7 @@ export default function DesktopMore() {
                                             </span>
 
                                             <span className={style.orderBody}>
-                                                <span className={style.orderTitle}>{orderTitle(order)}</span>
+                                                <span className={style.orderTitle}>{orderTitle(order)}{activeChats.includes(order.id) ? <ChatIndicator/> : null}</span>
                                                 <span className={style.orderMeta}>
                                                     {[formatOrderDate(order.createdAt), formatMoney(order.total)]
                                                         .filter(Boolean)

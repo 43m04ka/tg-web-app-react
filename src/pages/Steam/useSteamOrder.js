@@ -1,3 +1,5 @@
+import {useNavigate} from 'react-router-dom';
+import {notifyChatChange} from '../../shared/api/orderChat';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {createSteamOrder} from '../../shared/api/steam';
 import {cancelOrderPayment, fetchOrderStatus} from '../../shared/api/order';
@@ -19,6 +21,7 @@ export const SCREEN = {
 };
 
 const isPendingToday = (order) => {
+    if (order.contactChannel === 'chat') return false;
     if (order.type !== 'steam_topup') return false;
     if (order.status !== 'awaiting_payment' && order.status !== 'paid') return false;
     if (!order.createdAt) return false;
@@ -27,6 +30,7 @@ const isPendingToday = (order) => {
 };
 
 export function useSteamOrder(userId) {
+    const navigate = useNavigate();
     const [screen, setScreen] = useState(SCREEN.NONE);
     const [order, setOrder] = useState(null);
     const [isSending, setSending] = useState(false);
@@ -155,6 +159,12 @@ export function useSteamOrder(userId) {
                 return null;
             }
 
+            if (payload.contactChannel === 'chat') {
+                notifyChatChange();
+                navigate(`/orders/${result.orderId}`);
+                return result;
+            }
+
             watch({
                 orderId: result.orderId,
                 status: result.status,
@@ -172,7 +182,7 @@ export function useSteamOrder(userId) {
         } finally {
             setSending(false);
         }
-    }, [isSending, userId, watch]);
+    }, [isSending, userId, watch, navigate]);
 
     const cancel = useCallback(async () => {
         const orderId = order?.orderId;

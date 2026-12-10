@@ -132,7 +132,7 @@ export default function DesktopSteam() {
         if (!isLoginReady) return 'Укажите логин Steam';
         if (loginCheck === LOGIN_CHECK.NOT_FOUND) return 'Аккаунт Steam с таким логином не найден';
         if (loginCheck === LOGIN_CHECK.CHECKING) return 'Дождитесь проверки логина Steam';
-        if (!orderContact.valid) return 'Укажите телефон или WhatsApp для связи';
+        if (!orderContact.valid) return 'Выберите способ связи и укажите контакт';
         if (!isEmailReady) return 'Укажите почту для чека';
         if (!isAmountReady) return amountError(amountText);
         if (quoteError) return quoteError;
@@ -151,6 +151,7 @@ export default function DesktopSteam() {
         flow.submit({
             platform,
             contact: orderContact.contact,
+            contactChannel: orderContact.channel,
             username: user?.username || undefined,
             steamLogin: login.trim(),
             email: email.trim(),

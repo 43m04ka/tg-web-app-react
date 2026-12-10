@@ -1,0 +1,25 @@
+.page { width: min(100%, 1080px); height: 100%; overflow-y: auto; margin: 0 auto; padding: 24px 18px 100px; color: var(--text, #e7ecf3); font-family: inherit; box-sizing: border-box; }
+.back { border: 0; background: none; color: inherit; padding: 8px 0 22px; font: inherit; cursor: pointer; }
+.conversation { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 20px; align-items: start; font-family: inherit; color: inherit; }
+.summary, .chat { background: var(--a2-plane, var(--bg-elevated, #171b23)); border: 1px solid rgba(120, 132, 152, .18); border-radius: 22px; overflow: hidden; min-width: 0; }
+.summary { padding: 24px; h1 { font-size: 22px; line-height: 1.3; margin: 18px 0; } }
+.orderHeading, .total { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.orderHeading { font-size: 13px; color: #788294; flex-wrap: wrap; }
+.status { color: #3668ba; background: #edf3fd; padding: 6px 10px; border-radius: 20px; }
+.positions { display: grid; gap: 12px; font-size: 14px; line-height: 1.5; > div { display: flex; justify-content: space-between; gap: 18px; } }
+.total { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid rgba(120, 132, 152, .16); }
+.pay { display: block; text-align: center; margin-top: 20px; padding: 14px; background: #1769e0; color: #fff; text-decoration: none; border-radius: 13px; }
+.chatHead { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 20px; border-bottom: 1px solid rgba(120, 132, 152, .15); > div { display: grid; gap: 6px; } span { font-size: 12px; color: #7a8495; } button { font: inherit; font-size: 12px; background: transparent; color: inherit; border: 1px solid rgba(120, 132, 152, .3); padding: 8px 10px; border-radius: 10px; cursor: pointer; } }
+.messages { height: min(54dvh, 500px); min-height: 230px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: rgba(130, 150, 178, .045); }
+.message { align-self: flex-start; max-width: 86%; border: 1px solid rgba(120, 132, 152, .14); background: var(--a2-card, var(--surface-3, #242c39)); border-radius: 16px 16px 16px 4px; padding: 12px 14px; flex-shrink: 0; overflow-wrap: anywhere; p { margin: 5px 0 8px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; } time { display: block; text-align: right; font-size: 10px; opacity: .55; } }
+.mine { align-self: flex-end; color: #fff; background: #236fe4; border-color: transparent; border-radius: 16px 16px 4px 16px; }
+.author { font-size: 10px; font-weight: 600; opacity: .7; }
+.empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 30px 12px; text-align: center; gap: 12px; p { margin: 0; font-size: 13px; line-height: 1.6; opacity: .55; max-width: 280px; } }
+.emptyIcon { font-size: 32px; color: #246fe1; }
+.composer { display: flex; align-items: flex-end; gap: 12px; padding: 14px; border-top: 1px solid rgba(120, 132, 152, .14); textarea { flex: 1; width: 0; resize: vertical; max-height: 180px; min-height: 44px; padding: 12px; border: 0; background: rgba(130, 150, 178, .08); border-radius: 12px; font: inherit; font-size: 16px; line-height: 1.4; color: inherit; box-sizing: border-box; } button { width: 44px; height: 44px; border: 0; border-radius: 14px; font-size: 26px; background: #236fe4; color: white; cursor: pointer; flex-shrink: 0; &:disabled { opacity: .4; cursor: default; } } }
+.closedNote { margin: 0; padding: 12px 20px; font-size: 12px; line-height: 1.5; background: rgba(130, 150, 178, .07); opacity: .75; }
+.error { margin: 0; padding: 10px 20px; font-size: 13px; color: #ce334c; }
+.older { border: 0; background: none; color: #3974c6; font: inherit; font-size: 12px; cursor: pointer; padding: 8px; flex-shrink: 0; }
+.contactDetails { margin-top: 20px; font-size: 13px; overflow-wrap: anywhere; p { white-space: pre-wrap; } summary { cursor: pointer; } }
+.loading { padding: 50px 20px; text-align: center; display: grid; gap: 20px; justify-items: center; button { font: inherit; border: 0; padding: 12px 22px; border-radius: 12px; background: #236fe4; color: white; cursor: pointer; } }
+@media (max-width: 700px) { .conversation { grid-template-columns: minmax(0, 1fr); gap: 14px; } .summary { padding: 18px; h1 { font-size: 18px; margin: 12px 0; } } .messages { padding: 14px; height: 42dvh; } .chatHead { padding: 16px; } }

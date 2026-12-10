@@ -165,7 +165,7 @@ export default function DesktopServices() {
         if (!userId) return 'Не удалось определить ваш профиль — перезапустите приложение';
         if (!offer) return 'Выберите номинал';
         if (!isStockReady) return 'Этот номинал закончился — выберите другой';
-        if (!orderContact.valid) return 'Укажите телефон или WhatsApp для связи';
+        if (!orderContact.valid) return 'Выберите способ связи и укажите контакт';
         if (!isEmailReady) return 'Укажите почту для чека';
 
         return null;
@@ -181,6 +181,7 @@ export default function DesktopServices() {
         flow.submit({
             platform,
             contact: orderContact.contact,
+            contactChannel: orderContact.channel,
             username: user?.username || undefined,
             email: email.trim(),
             offerId: offer.id,

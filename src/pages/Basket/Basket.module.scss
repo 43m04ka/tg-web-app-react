@@ -1273,7 +1273,7 @@
 
 .channels {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: u(6);
   padding: u(4);
   border-radius: u(14);

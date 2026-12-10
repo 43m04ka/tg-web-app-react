@@ -1,4 +1,3 @@
-import {nativeContact, needsPhoneContact, orderContactChannel, PHONE_CHANNELS} from '../../../shared/lib/orderContact';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../../store/useSessionStore';
@@ -29,7 +28,7 @@ import {
     pageCartItems,
     splitSchedule
 } from '../../../pages/Basket/cartModel';
-import {CHANNEL_ICONS} from '../../../pages/Basket/ContactIcons';
+import ContactField from '../../../pages/Basket/ContactField';
 import {unitPrice} from '../../../pages/Basket/quoteLocal';
 import {useBasketQuote} from '../../../pages/Basket/useBasketQuote';
 import {usePromoMemory} from '../../../pages/Basket/usePromoMemory';
@@ -47,15 +46,6 @@ import AdditionalContacts, {additionalContactsText, additionalContactsValid} fro
 
 const FORM_KEY = 'checkout:form';
 const REQUIRED_KEYS = ['login', 'password'];
-
-const fullName = (user) => `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
-
-const contactHint = (user) => {
-    if (user?.platform === 'vk') return `Напишем в VK — ${fullName(user) || 'вам в личные сообщения'}`;
-    if (user?.username) return `Напишем в Telegram — @${user.username}`;
-
-    return 'Напишем в Telegram — в этот же чат с ботом';
-};
 
 function PaymentOption({method, total, isActive, index, onSelect}) {
     const isAvailable = isMethodAvailable(method, total);
@@ -244,68 +234,8 @@ const desktopChannel = (key) => (DESKTOP_CHANNELS.some((option) => option.key ==
     ? key
     : DESKTOP_CHANNELS[0].key);
 
-function ContactBlock({channel, value, isTouched, onChannel, onChange, allowedChannels}) {
-    const active = findChannel(channel);
-    const isValid = isContactValid(active.key, value);
-    const isBad = isTouched && !isValid;
-
-    return (
-        <div className={style.contact}>
-            <div className={style.channels} role="tablist">
-                {DESKTOP_CHANNELS.filter((option) => !allowedChannels || allowedChannels.includes(option.key)).map((option) => {
-                    const Icon = CHANNEL_ICONS[option.key];
-                    const isActive = option.key === active.key;
-
-                    return (
-                        <button
-                            key={option.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            className={isActive ? `${style.channel} ${style.channelActive}` : style.channel}
-                            onClick={() => {
-                                if (!isActive) onChannel(option.key);
-                            }}
-                        >
-                            <Icon className={style.channelIcon}/>
-                            <span>{option.title}</span>
-                        </button>
-                    );
-                })}
-            </div>
-
-            <label key={active.key} className={style.field}>
-                <span className={style.fieldLabel}>{active.label}</span>
-
-                <span className={isBad ? `${style.contactInput} ${style.inputBad}` : style.contactInput}>
-                    {active.key === 'telegram' ? <span className={style.contactPrefix}>@</span> : null}
-
-                    <input
-                        className={style.bareInput}
-                        value={value}
-                        type={active.key === 'phone' || active.key === 'whatsapp' ? 'tel' : 'text'}
-                        placeholder={active.placeholder}
-                        autoComplete={active.key === 'email' ? 'email' : 'off'}
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck="false"
-                        onChange={(event) => onChange(event.target.value)}
-                    />
-
-                    <span
-                        className={isValid ? `${style.contactCheck} ${style.contactCheckOn}` : style.contactCheck}
-                        aria-hidden="true"
-                    >
-                        ✓
-                    </span>
-                </span>
-
-                <span className={isBad ? `${style.contactNote} ${style.contactNoteBad}` : style.contactNote}>
-                    {isBad ? active.error : active.note}
-                </span>
-            </label>
-        </div>
-    );
+function ContactBlock(props) {
+    return <ContactField {...props} styles={style}/>;
 }
 
 function Faq({items}) {
@@ -364,15 +294,13 @@ export default function DesktopCheckout() {
 
     const saved = useMemo(() => recallView(FORM_KEY) || {}, []);
 
-    const hasNativeContact = Boolean(nativeContact(user));
-    const phoneOnly = needsPhoneContact(user, platform);
 
     const [method, setMethod] = useState(saved.method || 'sbp');
     const [accountKind, setAccountKind] = useState(saved.accountKind || ACCOUNT_KINDS.NEW);
     const [accountValues, setAccountValues] = useState(saved.accountValues || {});
-    const [selectedChannel, setChannel] = useState(() => desktopChannel(saved.channel));
-    const channel = orderContactChannel(selectedChannel, phoneOnly);
-    const [contactValue, setContactValue] = useState(saved.contactValue || '');
+    const [selectedChannel, setChannel] = useState(() => desktopChannel(saved.chatContactChannel));
+    const channel = selectedChannel;
+    const [contactValue, setContactValue] = useState(saved.contactValue || user?.username || '');
     const [extraContacts, setExtraContacts] = useState(saved.extraContacts || []);
     const [email, setEmail] = useState(saved.email || '');
     useAccountEmail(setEmail);
@@ -408,7 +336,7 @@ export default function DesktopCheckout() {
     }, [userId, loadCart]);
 
     useEffect(() => {
-        rememberView(FORM_KEY, {method, accountKind, accountValues, channel, contactValue, email, extraContacts});
+        rememberView(FORM_KEY, {method, accountKind, accountValues, channel, chatContactChannel: channel, contactValue, email, extraContacts});
     }, [method, accountKind, accountValues, channel, contactValue, email, extraContacts]);
 
     const total = quote?.total ?? 0;
@@ -458,11 +386,11 @@ export default function DesktopCheckout() {
     const needsEmail = selected.requiresEmail;
     const isOnline = selected.flow === 'auto';
 
-    const primaryChannel = hasNativeContact ? user.platform === 'vk' ? 'vk' : 'telegram' : channel;
-    const contact = [hasNativeContact ? nativeContact(user) : formatContact(channel, contactValue),
+    const primaryChannel = channel;
+    const contact = [formatContact(channel, contactValue),
         ...additionalContactsText(extraContacts, primaryChannel)].join('\n');
 
-    const isContactReady = (hasNativeContact || isContactValid(channel, contactValue))
+    const isContactReady = isContactValid(channel, contactValue)
         && additionalContactsValid(extraContacts, primaryChannel);
     const isEmailReady = !needsEmail || isEmailValid(email);
     const isAccountReady = isAccountFilled(orderPageType, accountKind, accountValues);
@@ -486,15 +414,14 @@ export default function DesktopCheckout() {
 
         if (!isReady || flow.isSending) return;
 
-        const handle = hasNativeContact
-            ? user?.username
-            : (channel === 'telegram' ? contactHandle(channel, contactValue) : undefined);
+        const handle = user?.username || (channel === 'telegram' ? contactHandle(channel, contactValue) : undefined);
 
         flow.submit({
             platform,
             vkGroupId: isVk ? vkGroupId : undefined,
             pageId,
             contact,
+            contactChannel: channel,
             username: handle || undefined,
             accountData: isTurkeyCodes
                 ? 'Выдача кодами пополнения PS Store (Турция), аккаунт не требуется.'
@@ -521,7 +448,7 @@ export default function DesktopCheckout() {
             total
         });
     }, [
-        accountKind, accountValues, channel, contact, contactValue, email, flow, hasNativeContact,
+        accountKind, accountValues, channel, contact, contactValue, email, flow,
         isReady, isTurkeyCodes, isVk, method, pageId, pageItems, pageType, platform, quote, selected, total, user, vkGroupId
     ]);
 
@@ -601,21 +528,8 @@ export default function DesktopCheckout() {
                         <h2 className={style.blockTitle}>Связь с вами</h2>
 
                         <div className={style.card}>
-                            {hasNativeContact ? (
-                                <p className={style.hint}>{contactHint(user)}</p>
-                            ) : (
-                                <>
-                                {phoneOnly ? <p className={style.hint}>Ваш @username Telegram недоступен. Укажите телефон или WhatsApp для связи с вами.</p> : null}
-                                <ContactBlock
-                                    channel={channel}
-                                    value={contactValue}
-                                    isTouched={isTouched}
-                                    allowedChannels={phoneOnly ? PHONE_CHANNELS : undefined}
-                                    onChannel={setChannel}
-                                    onChange={setContactValue}
-                                />
-                                </>
-                            )}
+                            <ContactBlock channel={channel} value={contactValue} isTouched={isTouched}
+                                onChannel={setChannel} onChange={setContactValue}/>
 
                             <AdditionalContacts contacts={extraContacts} primary={primaryChannel}
                                 onChange={setExtraContacts} isTouched={isTouched} styles={style}/>

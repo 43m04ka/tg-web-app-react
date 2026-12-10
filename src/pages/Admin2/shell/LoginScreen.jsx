@@ -28,7 +28,7 @@ const orderAdmins = (admins, last) => [...admins].sort((left, right) => (
     Number(String(right.chatId) === last) - Number(String(left.chatId) === last)
 ));
 
-export default function LoginScreen({reconfirm = false}) {
+export default function LoginScreen({reconfirm = false, title = 'Админка'}) {
     const [step, setStep] = useState(reconfirm ? 'reconfirm' : 'credentials');
     const [login, setLogin] = useState('');
     const [password, setPassword] = useState('');
@@ -134,9 +134,9 @@ export default function LoginScreen({reconfirm = false}) {
                 <div className={style.head}>
                     <span className={style.mark}>GW</span>
                     <div className={style.heading}>
-                        <h1 className={style.title}>Админка</h1>
+                        <h1 className={style.title}>{title}</h1>
                         <span className={style.subtitle}>
-                            {step === 'credentials' ? 'Вход в админку' : 'Подтверждение входа'}
+                            {step === 'credentials' ? 'Вход для сотрудников' : 'Подтверждение входа'}
                         </span>
                     </div>
                 </div>

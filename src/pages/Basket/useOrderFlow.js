@@ -1,3 +1,5 @@
+import {useNavigate} from 'react-router-dom';
+import {notifyChatChange} from '../../shared/api/orderChat';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {cancelOrderPayment, createOrder, fetchOrderStatus} from '../../shared/api/order';
 import {fetchOrderHistory} from '../../shared/api/account';
@@ -15,6 +17,7 @@ export const SCREEN = {
 };
 
 const isPendingToday = (order) => {
+    if (order.contactChannel === 'chat') return false;
     if (order.type !== 'catalog' || order.status !== 'awaiting_payment') return false;
     if (!order.createdAt) return false;
 
@@ -22,6 +25,7 @@ const isPendingToday = (order) => {
 };
 
 export function useOrderFlow(userId) {
+    const navigate = useNavigate();
     const [screen, setScreen] = useState(SCREEN.NONE);
     const [order, setOrder] = useState(null);
     const [snapshot, setSnapshot] = useState(null);
@@ -122,6 +126,12 @@ export function useOrderFlow(userId) {
                 return null;
             }
 
+            if (payload.contactChannel === 'chat') {
+                notifyChatChange();
+                navigate(`/orders/${result.orderId}`);
+                return result;
+            }
+
             setOrder(result);
             setSnapshot({...snapshotData, orderId: result.orderId, total: result.total});
 
@@ -135,7 +145,7 @@ export function useOrderFlow(userId) {
         } finally {
             setSending(false);
         }
-    }, [isSending, userId, watch]);
+    }, [isSending, userId, watch, navigate]);
 
     const cancel = useCallback(async () => {
         const orderId = order?.orderId;

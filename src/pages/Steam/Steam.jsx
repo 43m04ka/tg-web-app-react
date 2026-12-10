@@ -90,7 +90,7 @@ export default function Steam() {
         if (!isTouched || isReady) return null;
         if (!userId) return 'Не удалось определить ваш профиль — перезапустите приложение';
         if (!isLoginReady) return 'Укажите логин Steam';
-        if (!orderContact.valid) return 'Укажите телефон или WhatsApp для связи';
+        if (!orderContact.valid) return 'Выберите способ связи и укажите контакт';
         if (!isEmailReady) return 'Укажите почту для чека';
         if (!isAmountReady) return amountError(amountText);
         if (quoteError) return quoteError;
@@ -123,6 +123,7 @@ export default function Steam() {
             platform,
             vkMessagesAllowed,
             contact: orderContact.contact,
+            contactChannel: orderContact.channel,
             username: user?.username || undefined,
             steamLogin: login.trim(),
             email: email.trim(),

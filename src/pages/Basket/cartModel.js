@@ -190,6 +190,12 @@ export const isEmailValid = (email) => EMAIL_PATTERN.test(String(email || '').tr
 
 export const CONTACT_CHANNELS = [
     {
+        key: 'chat',
+        title: 'В приложении',
+        label: 'Чат заказа',
+        note: 'После оформления откроется чат с менеджером. Переписка сохранится в заказе.'
+    },
+    {
         key: 'telegram',
         title: 'Telegram',
         label: 'Ник в Telegram',
@@ -227,6 +233,7 @@ const PHONE = /^\+?\d{10,15}$/;
 const stripAt = (value) => String(value || '').trim().replace(/^@+/, '');
 
 export const isContactValid = (channelKey, value) => {
+    if (channelKey === 'chat') return true;
     const text = String(value || '').trim();
     if (text === '') return false;
 
@@ -249,6 +256,7 @@ export const contactHandle = (channelKey, value) => {
 };
 
 export const formatContact = (channelKey, value) => {
+    if (channelKey === 'chat') return 'Чат в приложении';
     const handle = contactHandle(channelKey, value);
 
     if (channelKey === 'telegram') return `Telegram: @${handle}`;

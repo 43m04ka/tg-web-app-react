@@ -1,0 +1,19 @@
+.dot {
+  display: inline-block;
+  position: relative;
+  width: 8px;
+  height: 8px;
+  margin: 0 7px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #e83c53;
+  vertical-align: middle;
+  box-shadow: 0 0 0 3px rgba(232, 60, 83, .12);
+  animation: chatPulse 2.4s ease-in-out infinite;
+}
+.floating { position: absolute; top: -3px; right: -3px; margin: 0; }
+@keyframes chatPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(232, 60, 83, .12); opacity: 1; }
+  50% { box-shadow: 0 0 0 7px rgba(232, 60, 83, 0); opacity: .7; }
+}
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }

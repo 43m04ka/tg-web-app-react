@@ -1,12 +1,11 @@
 import {useState} from 'react';
 import {formatContact, isContactValid} from '../../pages/Basket/cartModel';
-import {nativeContact, needsPhoneContact} from '../lib/orderContact';
 
 export const useOrderContact = (user, platform, email) => {
-    const [channel, setChannel] = useState('whatsapp');
-    const [value, setValue] = useState('');
-    const required = needsPhoneContact(user, platform);
-    const valid = !required || (['whatsapp', 'phone'].includes(channel) && isContactValid(channel, value));
-    const contact = required ? formatContact(channel, value) : nativeContact(user) || `Почта: ${email.trim()}`;
+    const [channel, setChannel] = useState('chat');
+    const [value, setValue] = useState(user?.username || '');
+    const required = true;
+    const valid = isContactValid(channel, value);
+    const contact = formatContact(channel, value);
     return {required, valid, contact, channel, value, setChannel, setValue};
 };

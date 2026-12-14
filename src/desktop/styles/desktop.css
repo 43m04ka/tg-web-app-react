@@ -30,6 +30,15 @@ html[data-view='desktop'] body {
 }
 
 html[data-view='desktop'] {
+    --accent: #2478ed;
+    --accent-hover: #398aff;
+    --accent-soft: #397bd4;
+    --accent-surface: #15253e;
+    --accent-text: #84b5ff;
+    --accent-contrast: #ffffff;
+    --brand-gradient: linear-gradient(135deg, #2478ed, #2855d4);
+    --control-gradient: linear-gradient(135deg, #2478ed, #2855d4);
+    --brand-button-text: #ffffff;
     scrollbar-width: thin;
     scrollbar-color: var(--surface-4) transparent;
     -ms-overflow-style: auto;
@@ -62,7 +71,8 @@ html[data-view='desktop'] button:active:not(:disabled) {
 :root {
     --d-max: 1280px;
     --d-gutter: 32px;
-    --d-topbar: 56px;
+    --d-topbar: 64px;
+    --d-utility: 36px;
     --d-bg: oklch(0.137 0.008 264);
 
     --d-fs-2xs: 10px;
@@ -89,7 +99,8 @@ html[data-view='desktop'] button:active:not(:disabled) {
 
     --d-card-min: 200px;
 
-    --d-font-display: 'Unbounded', var(--font-sans);
+    --d-font-display: var(--font-sans);
+    --d-font-banner: 'Unbounded', var(--font-sans);
 }
 
 @media (max-width: 1360px) {

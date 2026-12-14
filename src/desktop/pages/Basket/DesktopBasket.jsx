@@ -7,14 +7,17 @@ import {createProductOrigin} from '../../../shared/lib/productOrigin';
 import {productRoute} from '../../../shared/lib/pageRoutes';
 import EmptyState from '../../../shared/ui/EmptyState/EmptyState';
 import {discountPercent, shortPlatform, subscriptionTerm} from '../../../pages/Main/catalogSections';
-import {money, pageCartItems, rupees} from '../../../pages/Basket/cartModel';
+import {money, pageCartItems, rupees, lira} from '../../../pages/Basket/cartModel';
 import {unitOldPrice, unitPrice, unitRupees} from '../../../pages/Basket/quoteLocal';
 import {useBasketQuote} from '../../../pages/Basket/useBasketQuote';
+import {useTurkeyCodesMode} from '../../../shared/hooks/useTurkeyCodesMode';
 import {usePromoMemory} from '../../../pages/Basket/usePromoMemory';
 import {useRecommendations} from '../../../pages/Basket/useRecommendations';
 import {usePendingOrder} from '../../../pages/Basket/usePendingOrder';
 import {mergeOffers} from '../../model/storefrontModel';
 import {useScrollMemory} from '../../shell/ScrollAreaContext';
+import {useStorefrontScope} from '../../shell/StorefrontScope';
+import {navLabel} from '../../model/desktopNav';
 import {useOfferPicker} from '../../shell/useOfferPicker';
 import {Reveal} from '../../shell/useReveal';
 import Cover from '../../ui/Cover';
@@ -27,10 +30,10 @@ import style from './DesktopBasket.module.scss';
 const RECOMMEND_LIMIT = 6;
 const RECOMMEND_BATCH = RECOMMEND_LIMIT * 2;
 
-function CartRow({item, regionTitle, isRupee, index, isLeaving, onOpen, onCount, onDrop}) {
+function CartRow({item, regionTitle, foreignPrice, index, isLeaving, onOpen, onCount, onDrop}) {
     const price = unitPrice(item);
     const oldPrice = unitOldPrice(item);
-    const percent = isRupee ? 0 : discountPercent(price, oldPrice);
+    const percent = foreignPrice ? 0 : discountPercent(price, oldPrice);
 
     const meta = [subscriptionTerm(item), shortPlatform(item.platform), item.typeLabel, regionTitle]
         .filter(Boolean)
@@ -73,7 +76,7 @@ function CartRow({item, regionTitle, isRupee, index, isLeaving, onOpen, onCount,
 
             <div className={style.rowPrices}>
                 <span key={price} className={style.rowPrice}>
-                    {isRupee ? rupees(unitRupees(item)) : money(price)}
+                    {foreignPrice ? foreignPrice(unitRupees(item)) : money(price)}
                 </span>
                 {percent > 0 ? <span className={style.rowOldPrice}>{money(oldPrice)}</span> : null}
 
@@ -90,8 +93,14 @@ function CartRow({item, regionTitle, isRupee, index, isLeaving, onOpen, onCount,
     );
 }
 
-function IndiaSummary({calc}) {
-    if (!calc || calc.mode !== 'ps_india') return null;
+function TopupSummary({calc}) {
+    if (!calc || (calc.mode !== 'ps_india' && calc.mode !== 'ps_turkey_codes')) return null;
+
+    const isTurkey = calc.mode === 'ps_turkey_codes';
+    const format = isTurkey ? lira : rupees;
+    const total = isTurkey ? calc.tryTotal : calc.rsTotal;
+    const rounded = isTurkey ? calc.tryRounded : calc.rsRounded;
+    const leftover = isTurkey ? calc.leftoverTry : calc.leftoverRs;
 
     return (
         <div className={style.india}>
@@ -99,12 +108,12 @@ function IndiaSummary({calc}) {
 
             <div className={style.indiaRow}>
                 <span>Стоимость товаров</span>
-                <span className={style.indiaValue}>{rupees(calc.rsTotal)}</span>
+                <span className={style.indiaValue}>{format(total)}</span>
             </div>
 
             <div className={style.indiaRow}>
-                <span>Пополним баланс, кратно 1000</span>
-                <span className={style.indiaAccent}>{rupees(calc.rsRounded)}</span>
+                <span>{isTurkey ? 'Пополним баланс кодами' : 'Пополним баланс, кратно 1000'}</span>
+                <span className={style.indiaAccent}>{format(rounded)}</span>
             </div>
 
             <div className={style.indiaRow}>
@@ -113,9 +122,68 @@ function IndiaSummary({calc}) {
             </div>
 
             <span className={style.indiaNote}>
-                {calc.leftoverRs > 0
-                    ? `Остаток ${rupees(calc.leftoverRs)} сохранится на аккаунте и уйдёт в счёт следующей покупки.`
+                {leftover > 0
+                    ? `Остаток ${format(leftover)} сохранится на аккаунте и уйдёт в счёт следующей покупки.`
                     : 'Сумма спишется ровно под расчёт, без остатка.'}
+                {isTurkey ? ' Коды пополнения придут автоматически сразу после оплаты.' : ''}
+            </span>
+        </div>
+    );
+}
+
+function FulfillmentOption({active, label, price, note, onClick}) {
+    return (
+        <button
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={`${style.fulfillmentOption} ${active ? style.fulfillmentOptionActive : ''}`}
+            onClick={onClick}
+        >
+            <span className={style.fulfillmentLabel}>{label}</span>
+            {price !== null && price !== undefined ? (
+                <span key={price} className={style.fulfillmentPrice}>{money(price)}</span>
+            ) : null}
+            <span className={style.fulfillmentHint}>{note}</span>
+        </button>
+    );
+}
+
+function FulfillmentSwitch({isCodes, onChange, managerPrice, codesPrice}) {
+    return (
+        <div className={style.fulfillment}>
+            <div className={style.fulfillmentHead}>
+                <span className={style.fulfillmentTitle}>Способ активации</span>
+                <span key={isCodes ? 'codes' : 'manager'} className={style.fulfillmentBadge}>
+                    {isCodes ? 'Мгновенно' : 'Вручную'}
+                </span>
+            </div>
+
+            <div className={style.fulfillmentTrack} role="tablist">
+                <span
+                    className={`${style.fulfillmentPill} ${isCodes ? style.fulfillmentPillCodes : ''}`}
+                    aria-hidden="true"
+                />
+                <FulfillmentOption
+                    active={!isCodes}
+                    label="Со входом в аккаунт"
+                    price={managerPrice}
+                    note="пополнит на аккаунте"
+                    onClick={() => onChange(false)}
+                />
+                <FulfillmentOption
+                    active={isCodes}
+                    label="Без входа в аккаунт"
+                    price={codesPrice}
+                    note="автоматически"
+                    onClick={() => onChange(true)}
+                />
+            </div>
+
+            <span key={isCodes ? 'codes' : 'manager'} className={style.fulfillmentNote}>
+                {isCodes
+                    ? 'Коды пополнения PSN придут автоматически сразу после оплаты.'
+                    : 'Менеджер пополнит баланс на вашем аккаунте после оплаты.'}
             </span>
         </div>
     );
@@ -126,6 +194,8 @@ export default function DesktopBasket() {
 
     const userId = useSessionStore(selectUserId);
     const pageId = useSessionStore((state) => state.pageId);
+    const setPageId = useSessionStore((state) => state.setPageId);
+    const {setScopeId} = useStorefrontScope();
     const pages = useStructureStore((state) => state.pages);
     const startPages = useStructureStore((state) => state.startPages);
     const catalogs = useStructureStore((state) => state.catalogs);
@@ -143,14 +213,35 @@ export default function DesktopBasket() {
     const regionTitle = page?.name || null;
     const pageType = pages ? (page?.type || null) : undefined;
     const isIndia = pageType === 'ps_india';
+    const [turkeyCodes, setTurkeyCodes, turkeyMethods] = useTurkeyCodesMode();
+    const isTurkeyCodes = pageType === 'ps' && turkeyCodes;
 
     const pageItems = useMemo(
         () => pageCartItems(items, catalogs, pageId),
         [items, catalogs, pageId]
     );
 
+    const hasTryItems = pageType === 'ps' && (pageItems || []).some((item) => unitRupees(item));
+
+    const cartRegions = useMemo(() => (pages || []).map((entry) => ({...entry,
+        count: pageCartItems(items, catalogs, entry.id)?.filter((item) =>
+            (catalogs || []).some((catalog) => catalog.id === item.catalogId && catalog.structurePageId === entry.id)).length || 0
+    })).filter((entry) => entry.count > 0), [pages, items, catalogs]);
+
+    const pickRegion = (id) => {
+        setPageId(id);
+        setScopeId(id);
+    };
+
     const {promo, apply, clear} = usePromoMemory();
-    const {quote, isLoading, error, retry} = useBasketQuote({items: pageItems, pageType, promo});
+    const {quote, isLoading, error, retry} = useBasketQuote({
+        items: pageItems,
+        pageType,
+        promo,
+        forceServer: hasTryItems,
+        fulfillment: isTurkeyCodes ? 'codes' : null
+    });
+    const showFulfillmentSwitch = hasTryItems && turkeyMethods.manager && turkeyMethods.codes;
 
     const originOf = useMemo(
         () => createProductOrigin({catalogs, pages, startPages}),
@@ -205,6 +296,11 @@ export default function DesktopBasket() {
                 {count > 0 ? <span className={style.headCount}>{count} в заказе</span> : null}
             </header>
 
+            {cartRegions.length > 1 ? <nav className={style.regions} aria-label="Витрины в корзине">
+                {cartRegions.map((entry) => <button type="button" key={entry.id} aria-pressed={entry.id === pageId}
+                    onClick={() => pickRegion(entry.id)}>{navLabel(entry.type, entry.name)} <span>{entry.count}</span></button>)}
+            </nav> : null}
+
             {pending ? (
                 <button type="button" className={style.pending} onClick={goToCheckout}>
                     <span className={style.pendingDot} aria-hidden="true"/>
@@ -242,7 +338,9 @@ export default function DesktopBasket() {
                                 item={item}
                                 index={index}
                                 regionTitle={regionTitle}
-                                isRupee={isIndia && Boolean(unitRupees(item))}
+                                foreignPrice={(isIndia || isTurkeyCodes) && unitRupees(item)
+                                    ? (isTurkeyCodes ? lira : rupees)
+                                    : null}
                                 isLeaving={leavingId === item.id}
                                 onOpen={openProduct}
                                 onCount={changeCount}
@@ -254,9 +352,18 @@ export default function DesktopBasket() {
                     <aside className={isLoading ? `${style.panel} ${style.panelPending}` : style.panel}>
                         <span className={style.panelTitle}>Ваш заказ</span>
 
+                        {showFulfillmentSwitch ? (
+                            <FulfillmentSwitch
+                                isCodes={isTurkeyCodes}
+                                onChange={setTurkeyCodes}
+                                managerPrice={quote?.modes?.manager?.total ?? null}
+                                codesPrice={quote?.modes?.codes?.total ?? null}
+                            />
+                        ) : null}
+
                         <DesktopPromo promo={quote?.promo || null} onApply={apply} onClear={clear}/>
 
-                        <IndiaSummary calc={quote?.calc}/>
+                        <TopupSummary calc={quote?.calc}/>
 
                         {error ? (
                             <button type="button" className={style.retry} onClick={retry}>
@@ -266,7 +373,7 @@ export default function DesktopBasket() {
                             <>
                                 <div className={style.totalsRow}>
                                     <span className={style.totalsLabel}>
-                                        {isIndia ? 'Пополнение и подписки' : `Товары (${count})`}
+                                        {isIndia || isTurkeyCodes ? 'Пополнение и подписки' : `Товары (${count})`}
                                     </span>
                                     <span key={quote?.itemsTotal} className={style.totalsValue}>
                                         {money(quote?.itemsTotal ?? 0)}

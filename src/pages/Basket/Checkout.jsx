@@ -33,6 +33,7 @@ import {
 import {fetchPaymentMethods} from '../../shared/api/payments';
 import {unitPrice} from './quoteLocal';
 import {useBasketQuote} from './useBasketQuote';
+import {useTurkeyCodesMode} from '../../shared/hooks/useTurkeyCodesMode';
 import {usePromoMemory} from './usePromoMemory';
 import {useOrderFlow, SCREEN} from './useOrderFlow';
 import AccountFields from './AccountFields';
@@ -46,6 +47,7 @@ import {useVkMessages} from '../../shared/hooks/useVkMessages';
 import {VK_CHAT_NEEDS_MESSAGES, paysInVkChat} from '../../shared/lib/paymentLink';
 import {VK_MESSAGES_NOTE} from '../../shared/lib/vk';
 import {useAccountEmail} from '../../shared/hooks/useAccountEmail';
+import AdditionalContacts, {additionalContactsText, additionalContactsValid} from './AdditionalContacts';
 
 const FORM_KEY = 'checkout:form';
 
@@ -191,6 +193,7 @@ export default function Checkout() {
     const [accountValues, setAccountValues] = useState(saved.accountValues || {});
     const [channel, setChannel] = useState(() => findChannel(saved.channel).key);
     const [contactValue, setContactValue] = useState(saved.contactValue || '');
+    const [extraContacts, setExtraContacts] = useState(saved.extraContacts || []);
     const [email, setEmail] = useState(saved.email || '');
     useAccountEmail(setEmail);
     const [isTouched, setTouched] = useState(false);
@@ -200,10 +203,20 @@ export default function Checkout() {
         [pages, pageId]
     );
 
+    const [turkeyCodes] = useTurkeyCodesMode();
+    const isTurkeyCodes = pageType === 'ps' && turkeyCodes;
+    const orderPageType = isTurkeyCodes ? 'ps_turkey_codes' : pageType;
+
     const pageItems = useMemo(() => pageCartItems(items, catalogs, pageId), [items, catalogs, pageId]);
 
     const {promo, apply, clear} = usePromoMemory();
-    const {quote, isLoading, error, retry} = useBasketQuote({items: pageItems, pageType, promo});
+    const {quote, isLoading, error, retry} = useBasketQuote({
+        items: pageItems,
+        pageType,
+        promo,
+        forceServer: isTurkeyCodes,
+        fulfillment: isTurkeyCodes ? 'codes' : null
+    });
 
     const flow = useOrderFlow(userId);
 
@@ -214,8 +227,8 @@ export default function Checkout() {
     }, [userId, loadCart]);
 
     useEffect(() => {
-        rememberView(FORM_KEY, {method, accountKind, accountValues, channel, contactValue, email});
-    }, [method, accountKind, accountValues, channel, contactValue, email]);
+        rememberView(FORM_KEY, {method, accountKind, accountValues, channel, contactValue, email, extraContacts});
+    }, [method, accountKind, accountValues, channel, contactValue, email, extraContacts]);
 
     const total = quote?.total ?? 0;
 
@@ -273,13 +286,14 @@ export default function Checkout() {
     const needsEmail = selected.requiresEmail;
     const isOnline = selected.flow === 'auto';
 
-    const contact = hasNativeContact
-        ? nativeContact(user)
-        : formatContact(channel, contactValue);
+    const primaryChannel = hasNativeContact ? user.platform === 'vk' ? 'vk' : 'telegram' : channel;
+    const contact = [hasNativeContact ? nativeContact(user) : formatContact(channel, contactValue),
+        ...additionalContactsText(extraContacts, primaryChannel)].join('\n');
 
-    const isContactReady = hasNativeContact || isContactValid(channel, contactValue);
+    const isContactReady = (hasNativeContact || isContactValid(channel, contactValue))
+        && additionalContactsValid(extraContacts, primaryChannel);
     const isEmailReady = !needsEmail || isEmailValid(email);
-    const isAccountReady = isAccountFilled(pageType, accountKind, accountValues);
+    const isAccountReady = isAccountFilled(orderPageType, accountKind, accountValues);
     const isReady = Boolean(userId) && isContactReady && isEmailReady && isAccountReady
         && total > 0 && !isLoading && !error;
 
@@ -320,10 +334,13 @@ export default function Checkout() {
             pageId,
             contact,
             username: handle || undefined,
-            accountData: buildAccountData(pageType, accountKind, accountValues),
+            accountData: isTurkeyCodes
+                ? 'Выдача кодами пополнения PS Store (Турция), аккаунт не требуется.'
+                : buildAccountData(pageType, accountKind, accountValues),
             email: email.trim() || undefined,
             paymentMethod: method,
-            promoCode: quote?.promo?.name || undefined
+            promoCode: quote?.promo?.name || undefined,
+            fulfillment: isTurkeyCodes ? 'codes' : undefined
         }, {
             items: (pageItems || []).map((item) => ({
                 id: item.id,
@@ -343,7 +360,7 @@ export default function Checkout() {
         });
     }, [
         accountKind, accountValues, askMessages, channel, contact, contactValue, email, flow, hasNativeContact,
-        isReady, isVk, method, pageId, pageItems, pageType, platform, quote, selected, total, user, vkGroupId
+        isReady, isTurkeyCodes, isVk, method, pageId, pageItems, pageType, platform, quote, selected, total, user, vkGroupId
     ]);
 
     if (flow.screen === SCREEN.WAITING) {
@@ -421,7 +438,7 @@ export default function Checkout() {
                 </section>
 
                 <AccountFields
-                    pageType={pageType}
+                    pageType={orderPageType}
                     kind={accountKind}
                     values={accountValues}
                     isTouched={isTouched}
@@ -456,6 +473,9 @@ export default function Checkout() {
                                 />
                             </>
                         )}
+
+                        <AdditionalContacts contacts={extraContacts} primary={primaryChannel}
+                            onChange={setExtraContacts} isTouched={isTouched} styles={style}/>
 
                         {needsEmail ? (
                             <label className={style.field}>
@@ -497,7 +517,7 @@ export default function Checkout() {
 
                 <section className={style.block}>
                     <h2 className={style.blockTitle}>Часто спрашивают</h2>
-                    <Faq items={faqFor(pageType)}/>
+                    <Faq items={faqFor(orderPageType)}/>
                 </section>
 
             </div>

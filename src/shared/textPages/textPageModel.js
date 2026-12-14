@@ -1,12 +1,14 @@
 export const SECTION_ROUTES = {
     page: '/info',
     guide: '/faq',
-    news: '/news'
+    news: '/news',
+    article: '/articles'
 };
 
 export const SECTION_TITLES = {
     guide: 'Инструкции',
-    news: 'Новости'
+    news: 'Новости',
+    article: 'Статьи'
 };
 
 export const TAG_TITLES = {

@@ -16,7 +16,8 @@ import DesktopProduct from './pages/Product/DesktopProduct';
 import DesktopPay from './pages/Pay/DesktopPay';
 import DesktopMarketplace from './pages/Marketplace/DesktopMarketplace';
 import DesktopTextPage from './pages/TextPages/DesktopTextPage';
-import DesktopTextList from './pages/TextPages/DesktopTextList';
+import Journal from '../pages/Journal/Journal';
+import JournalArticle from '../pages/Journal/JournalArticle';
 import LegacyPost from '../pages/TextPages/LegacyPost';
 import {LEGACY_ROUTES} from '../shared/textPages/textPageModel';
 import {readPending} from '../pages/Pay/payModel';
@@ -25,6 +26,8 @@ import {useSessionStore} from '../store/useSessionStore';
 import {useStructureStore} from '../store/useStructureStore';
 import {usePlatform} from '../shared/hooks/usePlatform';
 import {closedSection} from '../shared/lib/maintenance';
+import {useStorefrontClosure} from '../shared/hooks/useStorefrontClosure';
+import {hiddenStorefront} from '../shared/lib/storefrontMaintenance';
 import {isStandalonePage, pageTypeOf} from '../shared/lib/pageRoutes';
 import {defaultStorefrontId, pageIdOfType} from './model/desktopNav';
 import Storefront from './pages/Storefront/Storefront';
@@ -73,10 +76,12 @@ function EnsureStandalone({type, children}) {
 
 export default function DesktopRoutes({sections}) {
     const location = useLocation();
-    const closed = closedSection(location.pathname, sections);
+    const storefrontClosed = useStorefrontClosure(sections);
+    const closed = closedSection(location.pathname, sections) || storefrontClosed;
 
     if (closed) {
-        return <Maintenance until={closed.until} section={closed.title} sectionId={closed.id}/>;
+        if (hiddenStorefront(closed)) return <Navigate to="/" replace/>;
+        return <Maintenance until={closed.until} section={closed.title} sectionId={closed.id} platforms={closed.platforms}/>;
     }
 
     return (
@@ -102,10 +107,12 @@ export default function DesktopRoutes({sections}) {
             <Route path="/favorites" element={<EnsurePage><DesktopFavorites/></EnsurePage>}/>
             <Route path="/history" element={<EnsurePage><DesktopHistory/></EnsurePage>}/>
             <Route path="/info/:slug" element={<DesktopTextPage section="page"/>}/>
-            <Route path="/faq" element={<DesktopTextList section="guide"/>}/>
-            <Route path="/faq/:slug" element={<DesktopTextPage section="guide"/>}/>
-            <Route path="/news" element={<DesktopTextList section="news"/>}/>
-            <Route path="/news/:slug" element={<DesktopTextPage section="news"/>}/>
+            <Route path="/articles" element={<Journal/>}/>
+            <Route path="/articles/:slug" element={<JournalArticle section="article"/>}/>
+            <Route path="/faq" element={<Journal section="guide"/>}/>
+            <Route path="/faq/:slug" element={<JournalArticle section="guide"/>}/>
+            <Route path="/news" element={<Journal section="news"/>}/>
+            <Route path="/news/:slug" element={<JournalArticle section="news"/>}/>
             <Route path="/tpost/:legacy" element={<LegacyPost/>}/>
             {LEGACY_ROUTES.map((route) => (
                 <Route key={route.path} path={route.path} element={<Navigate to={route.to} replace/>}/>

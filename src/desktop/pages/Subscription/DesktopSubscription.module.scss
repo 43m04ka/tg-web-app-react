@@ -346,6 +346,9 @@
 }
 
 .periodPrice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--d-gap-2);
   font-size: var(--d-fs-lg);
   font-weight: var(--fw-bold);
 }
@@ -445,6 +448,12 @@
   font-weight: var(--fw-bold);
 }
 
+.totalPrice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--d-gap-2);
+}
+
 .totalValue {
   font-size: var(--d-fs-2xl);
   font-weight: var(--fw-bold);
@@ -510,8 +519,8 @@
   gap: var(--d-gap-3);
   height: 50px;
   border-radius: var(--radius-full);
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: linear-gradient(135deg, #2478ed, #2855d4);
+  color: #ffffff;
   font-size: var(--d-fs-md);
   font-weight: var(--fw-bold);
   transition: background-color var(--m-fast) var(--m-ease),
@@ -520,7 +529,7 @@
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  filter: brightness(1.12);
   transform: translateY(-2px);
   box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--accent) 60%, transparent);
 }

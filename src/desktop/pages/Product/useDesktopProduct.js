@@ -4,11 +4,12 @@ import {selectUserId, useSessionStore} from '../../../store/useSessionStore';
 import {useStructureStore} from '../../../store/useStructureStore';
 import {selectCartCount, useCartStore} from '../../../store/useCartStore';
 import {selectIsFavorite, useFavoriteStore} from '../../../store/useFavoriteStore';
-import {useProduct, useRecommendations} from '../../../pages/Product/useProduct';
+import {useProduct} from '../../../pages/Product/useProduct';
 import {subscriptionOffer} from '../../../pages/Product/productView';
 import {isSubscription} from '../../../pages/Main/catalogSections';
 import {subscriptionRoute} from '../../../shared/lib/pageRoutes';
 import {forgetView} from '../../../shared/lib/viewMemory';
+import {useStorefrontScope} from '../../shell/StorefrontScope';
 
 export function useDesktopProduct(productId) {
     const navigate = useNavigate();
@@ -16,6 +17,7 @@ export function useDesktopProduct(productId) {
     const userId = useSessionStore(selectUserId);
     const pageId = useSessionStore((store) => store.pageId);
     const setPageId = useSessionStore((store) => store.setPageId);
+    const {setScopeId} = useStorefrontScope();
     const catalogs = useStructureStore((store) => store.catalogs);
     const mainPageProducts = useStructureStore((store) => store.mainPageProducts);
 
@@ -63,24 +65,16 @@ export function useDesktopProduct(productId) {
         [product]
     );
 
-    const excludedIds = useMemo(() => {
-        const ids = new Set([productId]);
-        editions.forEach((edition) => ids.add(edition.product.id));
-        addons.forEach((addon) => ids.add(addon.id));
-        return ids;
-    }, [productId, editions, addons]);
-
-    const recommendations = useRecommendations(pageId, excludedIds);
-
     const productPageId = useMemo(() => {
         if (!product || !Array.isArray(catalogs)) return null;
         return catalogs.find((item) => item.id === product.catalogId)?.structurePageId ?? null;
     }, [product, catalogs]);
 
     useEffect(() => {
-        if (productPageId === null || productPageId === pageId) return;
-        setPageId(productPageId);
-    }, [productPageId, pageId, setPageId]);
+        if (productPageId === null) return;
+        setScopeId(productPageId);
+        if (productPageId !== pageId) setPageId(productPageId);
+    }, [productPageId, pageId, setPageId, setScopeId]);
 
     const isPlan = Boolean(product) && isSubscription(product);
 
@@ -164,7 +158,6 @@ export function useDesktopProduct(productId) {
         selectedAddons,
         offer,
         offerRoute,
-        recommendations,
         cartCount,
         isFavorite,
         isAdding,

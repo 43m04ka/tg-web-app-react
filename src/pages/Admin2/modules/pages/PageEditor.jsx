@@ -297,6 +297,30 @@ export default function PageEditor({id, section, onClose, onSaved}) {
                         </Grid>
                     </InspectorSection>
 
+                    {draft.section !== 'page' ? <InspectorSection title="Темы и обсуждение">
+                        <Field label="Хештеги" hint="До 12 тем, например: #Игры #Подписки #PlayStation">
+                            <Input value={draft.tags} onChange={(event) => set('tags', event.target.value)}/>
+                        </Field>
+                        <Toggle checked={draft.commentsEnabled} label="Разрешить обсуждение" onChange={(value) => set('commentsEnabled', value)}/>
+                        <Note tone="neutral">Можно отключить до публикации или закрыть позже. Старые комментарии останутся видны; новые сообщения, ответы и оценки будут недоступны.</Note>
+                    </InspectorSection> : null}
+
+                    {draft.section !== 'page' ? <InspectorSection title="Оценка игры из открытого источника">
+                        <Toggle checked={Boolean(draft.gameRating)} label="Показать оценку игры" onChange={(value) => set('gameRating', value ? {title: '', platform: '', source: 'Metacritic', url: '', score: '', checkedAt: ''} : null)}/>
+                        {draft.gameRating ? <>
+                            <Grid columns={2}>
+                                <Field label="Игра"><Input value={draft.gameRating.title} onChange={(event) => set('gameRating', {...draft.gameRating, title: event.target.value})}/></Field>
+                                <Field label="Платформа"><Input value={draft.gameRating.platform} onChange={(event) => set('gameRating', {...draft.gameRating, platform: event.target.value})}/></Field>
+                                <Field label="Источник"><Input value={draft.gameRating.source} onChange={(event) => set('gameRating', {...draft.gameRating, source: event.target.value})}/></Field>
+                                <Field label="Оценка из 100"><Input type="number" min="0" max="100" value={draft.gameRating.score} onChange={(event) => set('gameRating', {...draft.gameRating, score: event.target.value})}/></Field>
+                                <Field label="Ссылка на источник"><Input value={draft.gameRating.url} placeholder="https://www.metacritic.com/game/…" onChange={(event) => set('gameRating', {...draft.gameRating, url: event.target.value})}/></Field>
+                                <Field label="Дата проверки"><Input type="datetime-local" value={draft.gameRating.checkedAt} onChange={(event) => set('gameRating', {...draft.gameRating, checkedAt: event.target.value})}/></Field>
+                            </Grid>
+                            {showError('gameRating') ? <Note tone="danger">{showError('gameRating')}</Note> : null}
+                            <Note tone="neutral">Укажите оценку с официальной страницы источника и дату проверки. Блок появится в статье и ленте журнала.</Note>
+                        </> : null}
+                    </InspectorSection> : null}
+
                     <InspectorSection title="Где показывать">
                         <div className={style.toggles}>
                             <Toggle
@@ -321,7 +345,7 @@ export default function PageEditor({id, section, onClose, onSaved}) {
                             ) : null}
                         </div>
 
-                        {draft.section === 'news' ? null : (
+                        {['news', 'article'].includes(draft.section) ? null : (
                             <Field label="Редакция от" hint="Дата в шапке страницы. Пусто — дата последнего сохранения">
                                 <Input
                                     type="date"
@@ -333,9 +357,7 @@ export default function PageEditor({id, section, onClose, onSaved}) {
 
                         {draft.section === 'page' ? null : (
                             <Note tone="neutral">
-                                {draft.section === 'news'
-                                    ? 'Новость попадает в раздел «Новости», вход в него — из меню верхней панели и подвала.'
-                                    : 'Инструкция попадает в раздел «Инструкции», вход в него — из меню, подвала и раздела «Ещё».'}
+                                Материал доступен в журнале Геймворд. Ссылка — в верхней панели, меню и подвале.
                             </Note>
                         )}
                     </InspectorSection>
@@ -343,7 +365,7 @@ export default function PageEditor({id, section, onClose, onSaved}) {
                     {draft.section === 'page' ? null : (
                         <InspectorSection title="Карточка в списке">
                             <Grid columns={2}>
-                                {draft.section === 'news' ? (
+                                {['news', 'article'].includes(draft.section) ? (
                                     <Field label="Дата публикации" hint="Пусто — поставим текущую при сохранении">
                                         <Input
                                             type="datetime-local"
@@ -376,7 +398,7 @@ export default function PageEditor({id, section, onClose, onSaved}) {
                                 </Field>
                             </Grid>
 
-                            <Field label="Краткое описание" hint={draft.section === 'news' ? 'Показывается в карточке новости под заголовком' : ''}>
+                            <Field label="Краткое описание" hint="Показывается в карточке публикации под заголовком">
                                 <Textarea
                                     rows={2}
                                     value={draft.excerpt}

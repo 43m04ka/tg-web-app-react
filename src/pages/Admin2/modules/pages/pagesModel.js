@@ -1,7 +1,8 @@
 export const SECTIONS = [
     {id: 'page', title: 'Страницы', one: 'Страница', route: '/info'},
     {id: 'guide', title: 'Инструкции', one: 'Инструкция', route: '/faq'},
-    {id: 'news', title: 'Новости', one: 'Новость', route: '/news'}
+    {id: 'news', title: 'Новости', one: 'Новость', route: '/news'},
+    {id: 'article', title: 'Статьи', one: 'Статья', route: '/articles'}
 ];
 
 export const SECTION_OPTIONS = SECTIONS.map((section) => ({value: section.id, title: section.one}));
@@ -72,6 +73,9 @@ export const toDraft = (page, section = 'page') => ({
     slug: page?.slug || '',
     section: page?.section || section,
     tag: page?.tag || '',
+    tags: (page?.tags || []).map((tag) => `#${tag}`).join(' '),
+    commentsEnabled: page ? page.commentsEnabled === true : section !== 'page',
+    gameRating: page?.gameRating ? {...page.gameRating, score: String(page.gameRating.score), checkedAt: toLocalInput(page.gameRating.checkedAt)} : null,
     excerpt: page?.excerpt || '',
     cover: page?.cover || '',
     isPublished: page ? page.isPublished !== false : true,
@@ -87,6 +91,9 @@ export const toPayload = (draft) => ({
     slug: draft.slug.trim(),
     section: draft.section,
     tag: draft.section === 'page' ? '' : draft.tag,
+    tags: draft.section === 'page' ? [] : [...new Set(String(draft.tags || '').split(/[\s,#]+/).map((tag) => tag.toLowerCase().replace(/[^\p{L}\p{N}_-]/gu, '')).filter(Boolean))].slice(0, 12),
+    commentsEnabled: draft.section !== 'page' && draft.commentsEnabled === true,
+    gameRating: draft.section === 'page' || !draft.gameRating ? null : {...draft.gameRating, score: Number(draft.gameRating.score), checkedAt: fromLocalInput(draft.gameRating.checkedAt)},
     excerpt: draft.excerpt.trim(),
     cover: draft.cover.trim(),
     isPublished: draft.isPublished,
@@ -105,6 +112,11 @@ export const validate = (draft) => {
     if (!draft.title.trim()) errors.title = 'Нужен заголовок';
     if (draft.slug.trim() && !/^[a-z0-9][a-z0-9-]*$/.test(draft.slug.trim())) {
         errors.slug = 'Только латиница, цифры и дефис';
+    }
+
+    if (draft.section !== 'page' && draft.gameRating) {
+        const rating = draft.gameRating;
+        if (!rating.source?.trim() || !/^https:\/\//i.test(rating.url || '') || rating.score === '' || !Number.isFinite(Number(rating.score)) || Number(rating.score) < 0 || Number(rating.score) > 100 || !fromLocalInput(rating.checkedAt)) errors.gameRating = 'Укажите источник, HTTPS-ссылку, дату проверки и оценку от 0 до 100';
     }
 
     return errors;

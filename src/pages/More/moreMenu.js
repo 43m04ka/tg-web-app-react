@@ -63,6 +63,14 @@ export const MENU_GROUPS = [
                 color: '#5aa8ff'
             },
             {
+                key: 'journal',
+                name: 'Журнал Геймворд',
+                bots: ['vk-ps', 'vk-xbox', 'tg', 'web'],
+                to: '/articles',
+                Icon: NewsIcon,
+                color: '#4f8dfd'
+            },
+            {
                 key: 'faq-ps',
                 name: 'Инструкции для PS4 / PS5',
                 bots: ['vk-ps', 'vk-xbox', 'tg', 'web'],

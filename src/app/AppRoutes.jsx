@@ -17,7 +17,8 @@ import Services from '../pages/Services/Services';
 import Subscription from '../pages/Subscription/Subscription';
 import Pay from '../pages/Pay/Pay';
 import TextPage from '../pages/TextPages/TextPage';
-import TextList from '../pages/TextPages/TextList';
+import Journal from '../pages/Journal/Journal';
+import JournalArticle from '../pages/Journal/JournalArticle';
 import LegacyPost from '../pages/TextPages/LegacyPost';
 import {LEGACY_ROUTES} from '../shared/textPages/textPageModel';
 import {readPending} from '../pages/Pay/payModel';
@@ -25,6 +26,8 @@ import {useSessionStore} from '../store/useSessionStore';
 import {useStructureStore} from '../store/useStructureStore';
 import {pageTypeOf, standaloneRoute} from '../shared/lib/pageRoutes';
 import {closedSection} from '../shared/lib/maintenance';
+import {useStorefrontClosure} from '../shared/hooks/useStorefrontClosure';
+import {hiddenStorefront} from '../shared/lib/storefrontMaintenance';
 import Maintenance from '../pages/Maintenance/Maintenance';
 import style from './AppRoutes.module.scss';
 
@@ -95,15 +98,17 @@ export default function AppRoutes({sections}) {
         return () => clearTimeout(timerId);
     }, [location, shown]);
 
-    const closed = closedSection(shown.pathname, sections);
+    const storefrontClosed = useStorefrontClosure(sections);
+    const closed = closedSection(shown.pathname, sections) || storefrontClosed;
 
     if (closed) {
+        if (hiddenStorefront(closed)) return <Navigate to="/" replace/>;
         return (
             <div
                 key={`closed-${closed.id}`}
                 className={`${style.stage} ${isLeaving ? style.leaving : ''}`}
             >
-                <Maintenance until={closed.until} section={closed.title} sectionId={closed.id}/>
+                <Maintenance until={closed.until} section={closed.title} sectionId={closed.id} platforms={closed.platforms}/>
             </div>
         );
     }
@@ -138,10 +143,12 @@ export default function AppRoutes({sections}) {
                 <Route path="/favorites" element={<RequirePage><Favorites/></RequirePage>}/>
                 <Route path="/history" element={<RequirePage><OrderHistory/></RequirePage>}/>
                 <Route path="/info/:slug" element={<TextPage section="page"/>}/>
-                <Route path="/faq" element={<TextList section="guide"/>}/>
-                <Route path="/faq/:slug" element={<TextPage section="guide"/>}/>
-                <Route path="/news" element={<TextList section="news"/>}/>
-                <Route path="/news/:slug" element={<TextPage section="news"/>}/>
+                <Route path="/articles" element={<Journal/>}/>
+                <Route path="/articles/:slug" element={<JournalArticle section="article"/>}/>
+                <Route path="/faq" element={<Journal section="guide"/>}/>
+                <Route path="/faq/:slug" element={<JournalArticle section="guide"/>}/>
+                <Route path="/news" element={<Journal section="news"/>}/>
+                <Route path="/news/:slug" element={<JournalArticle section="news"/>}/>
                 <Route path="/tpost/:legacy" element={<LegacyPost/>}/>
                 {LEGACY_ROUTES.map((route) => (
                     <Route key={route.path} path={route.path} element={<Navigate to={route.to} replace/>}/>

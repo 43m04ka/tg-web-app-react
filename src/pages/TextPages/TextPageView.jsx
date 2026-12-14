@@ -9,9 +9,10 @@ import style from './TextPages.module.scss';
 export default function TextPageView({page}) {
     const entries = useMemo(() => tocEntries(page?.blocks), [page]);
 
-    const date = page.section === 'news' ? dateTitle(page.publishedAt) : '';
+    const dated = ['news', 'article'].includes(page.section);
+    const date = dated ? dateTitle(page.publishedAt) : '';
     const tag = TAG_TITLES[page.tag] || '';
-    const cover = page.section === 'news' ? safeLink(page.cover) : '';
+    const cover = page.section !== 'page' ? safeLink(page.cover) : '';
 
     if (entries.length < MIN_TOC_ENTRIES) {
         return (
@@ -32,7 +33,7 @@ export default function TextPageView({page}) {
         );
     }
 
-    const edition = page.section === 'news' ? '' : dateTitle(page.publishedAt || page.updatedAt);
+    const edition = dated ? '' : dateTitle(page.publishedAt || page.updatedAt);
     const intro = introLength(page.blocks, entries);
 
     return (

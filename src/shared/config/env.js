@@ -10,13 +10,17 @@ const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
 // Кассы же принимают оплату только из российской сети
 export const IS_TUNNEL_HOST = hostname === 'gwstorebot.ru' || hostname === 'www.gwstorebot.ru';
 
-export let API_BASE_URL = hostname === 'gwstore.ru' || hostname === 'www.gwstore.ru'
+export let API_BASE_URL = process.env.REACT_APP_API_BASE_URL || (hostname === 'gwstore.ru' || hostname === 'www.gwstore.ru'
     ? DIRECT_API_URL
-    : TUNNEL_API_URL;
+    : TUNNEL_API_URL);
 
 export const setDirectApi = (isDirect) => {
     if (!IS_TUNNEL_HOST) return;
     API_BASE_URL = isDirect ? DIRECT_API_URL : TUNNEL_API_URL;
+};
+
+export const switchToDirectApi = () => {
+    API_BASE_URL = DIRECT_API_URL;
 };
 
 export const GUEST_USER = {

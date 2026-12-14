@@ -88,7 +88,7 @@ export default function TopBar({onSearchOpenChange}) {
     const pickStorefront = useCallback((item) => {
         setScopeId(item.id);
         setPageId(item.id);
-        go(storefrontRoute(item.id));
+        go(storefrontRoute(item));
     }, [go, setPageId, setScopeId]);
 
     const openCart = useCallback(() => {
@@ -145,7 +145,7 @@ export default function TopBar({onSearchOpenChange}) {
                     {otherStorefronts.map((item) => (
                         <RouteLink
                             key={item.id}
-                            to={storefrontRoute(item.id)}
+                            to={storefrontRoute(item)}
                             className={!isStandalone && scopeId === item.id
                                 ? `${style.link} ${style.linkActive}`
                                 : style.link}

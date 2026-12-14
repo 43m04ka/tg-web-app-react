@@ -75,3 +75,9 @@
   line-height: 1.45;
   color: var(--danger);
 }
+
+.link {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

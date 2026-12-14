@@ -1,3 +1,5 @@
+import {serviceSelection, serviceRoute} from '../../../pages/Services/serviceLinks';
+import CatalogShare from '../../../pages/Catalog/CatalogShare';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../../store/useSessionStore';
@@ -42,6 +44,8 @@ const nativeContact = (user) => {
 
     return `${fullName(user) || 'Пользователь Telegram'} \ntg://user?id=${user.id}`;
 };
+
+
 
 const RegionMark = ({region}) => {
     if (region?.icon) return <img className={style.regionIcon} src={region.icon} alt=""/>;
@@ -98,12 +102,21 @@ export default function DesktopServices() {
 
     const {brands, error, retry} = useCodeCatalog();
 
-    const target = useMemo(() => location.state || {}, [location.state]);
+    const target = useMemo(() => ({...location.state, ...serviceSelection(location.search)}), [location.state, location.search]);
     const isSingle = Boolean(target.single);
 
     const saved = useMemo(() => (isSingle || target.brandId != null ? target : recallView(FORM_KEY) || {}), [isSingle, target]);
 
     const [brandId, setBrandId] = useState(saved.brandId ?? null);
+    useEffect(() => {
+        const linked = serviceSelection(location.search);
+        if (linked.brandId == null) return;
+        setBrandId(linked.brandId);
+        setKind(linked.kind);
+        setRegionName(linked.regionName);
+        setGroupName(linked.groupName);
+        setOfferId(linked.offerId);
+    }, [location.search]);
     const [kind, setKind] = useState(saved.kind ?? null);
     const [regionName, setRegionName] = useState(saved.regionName ?? null);
     const [groupName, setGroupName] = useState(saved.groupName ?? null);
@@ -253,6 +266,7 @@ export default function DesktopServices() {
         <div className={style.screen} style={themeVars(theme)}>
             <header className={style.head}>
                 <h1 className={style.title}>{pageTitle}</h1>
+                <CatalogShare href={serviceRoute(view)} label="Поделиться страницей" desktop showInTelegram/>
             </header>
 
             {isSingle ? null : (
@@ -468,6 +482,7 @@ export default function DesktopServices() {
                         <span className={style.pickLabel}>{brand.name}</span>
                         <span className={style.pickValue}>{offer?.denomination || 'Выберите номинал'}</span>
                     </div>
+
 
                     <label className={style.field}>
                         <span className={style.fieldLabel}>E-mail для чека</span>

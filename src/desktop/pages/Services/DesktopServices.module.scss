@@ -5,6 +5,10 @@
 }
 
 .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--d-gap-4);
   animation: global(gw-rise) var(--m-slow) var(--m-ease) both;
 }
 

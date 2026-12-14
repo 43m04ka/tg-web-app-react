@@ -1,3 +1,4 @@
+import {pageRoute} from '../../lib/pageRoutes';
 import React, {useCallback} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useSessionStore} from '../../../store/useSessionStore';
@@ -57,7 +58,8 @@ export default function NavBar() {
     const right = TABS.slice(2);
 
     const renderTab = ({path, label, Icon, effect}) => {
-        const isActive = pathname === path;
+        const targetPath = path === '/main' ? pageRoute(pages?.find(p => p.id === pageId)) : path;
+        const isActive = pathname === targetPath;
         const badge = path === '/basket' && cartSize > 0 ? cartSize : null;
 
         return (
@@ -67,7 +69,7 @@ export default function NavBar() {
                 className={`${style.tab} ${isActive ? style.tabActive : ''}`}
                 data-effect={effect}
                 onPointerDown={press}
-                onClick={() => go(path)}
+                onClick={() => go(targetPath)}
                 aria-current={isActive ? 'page' : undefined}
             >
                 <span className={style.iconBox}>

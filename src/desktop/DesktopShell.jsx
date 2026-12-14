@@ -31,9 +31,10 @@ export default function DesktopShell({sections}) {
         : pathname === '/' && navigationType === 'POP' ? null : undefined;
     const [keptScope, setScopeId] = useState(() => urlScope ?? null);
     const catalogs = useStructureStore((state) => state.catalogs);
+    const pages = useStructureStore((state) => state.pages);
     const products = useStructureStore((state) => state.mainPageProducts);
     const setPageId = useSessionStore((state) => state.setPageId);
-    const routeScope = routeStorefront({pathname, catalogs, products});
+    const routeScope = routeStorefront({pathname, pages, catalogs, products});
     const scopeId = routeScope ?? (urlScope === undefined ? keptScope : urlScope);
 
     useEffect(() => {

@@ -119,6 +119,13 @@ export default function Subscription() {
 
     const productId = period?.id ?? null;
 
+    useEffect(() => {
+        if (productId === null || search.get('option') === String(productId)) return;
+        const next = new URLSearchParams(search);
+        next.set('option', String(productId));
+        setSearch(next, {replace: true});
+    }, [productId, search, setSearch]);
+
     const loadCart = useCartStore((state) => state.load);
     const addToCart = useCartStore((state) => state.add);
     const setCartCount = useCartStore((state) => state.setCount);

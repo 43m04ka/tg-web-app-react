@@ -43,6 +43,8 @@ export const emptyBanner = (pageId = null) => ({
     note: '',
     url: '',
     image: '',
+    videoUrl: '',
+    poster: '',
     imageFit: 'banner',
     gradient: GRADIENT_PRESETS[0],
     price: '',
@@ -73,6 +75,8 @@ export const toDraft = (banner) => {
         subtitle: text(data.subtitle),
         note: text(data.note),
         url: text(data.url),
+        videoUrl: text(data.videoUrl),
+        poster: text(data.poster),
         image: banner.type === 'product' ? text(override.image) : text(data.image),
         imageFit: text(override.imageFit) || text(data.imageFit) || 'banner',
         gradient: text(data.gradient) || GRADIENT_PRESETS[0],
@@ -102,7 +106,7 @@ export const toPayload = (draft) => {
         isHidden: draft.isHidden ? 1 : 0
     };
 
-    const layout = {slot: 'main', device: draft.device, shade: Boolean(draft.shade), buttons: draftButtons(draft)};
+    const layout = {videoUrl: text(draft.videoUrl).trim(), poster: text(draft.poster).trim(), slot: 'main', device: draft.device, shade: Boolean(draft.shade), buttons: draftButtons(draft)};
 
     if (draft.type === 'product') {
         return {
@@ -154,11 +158,6 @@ export const bannerProblem = (draft) => {
     if (draft.type === 'product') {
         if (numberOrNull(draft.productId) === null) return 'Выберите товар';
         return null;
-    }
-
-    if (!draft.title.trim()) return 'Без заголовка баннер выйдет пустым';
-    if (draft.url.trim() && !/^https?:\/\//i.test(draft.url.trim())) {
-        return 'Ссылка должна начинаться с http:// или https://';
     }
 
     if (!draft.image.trim() && !draft.gradient.trim()) return 'Нужна картинка или градиент';

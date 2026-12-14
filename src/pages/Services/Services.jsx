@@ -1,3 +1,4 @@
+import {serviceSelection} from './serviceLinks';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../store/useSessionStore';
@@ -34,6 +35,8 @@ const nativeContact = (user) => {
     return `${fullName(user) || 'Пользователь Telegram'} \ntg://user?id=${user.id}`;
 };
 
+
+
 export default function Services() {
     const askMessages = useVkMessages();
 
@@ -48,12 +51,21 @@ export default function Services() {
 
     const {brands, error, retry} = useCodeCatalog();
 
-    const target = useMemo(() => location.state || {}, [location.state]);
+    const target = useMemo(() => ({...location.state, ...serviceSelection(location.search)}), [location.state, location.search]);
     const isSingle = Boolean(target.single);
 
-    const saved = useMemo(() => (isSingle ? target : recallView(FORM_KEY) || {}), [isSingle, target]);
+    const saved = useMemo(() => (isSingle || target.brandId != null ? target : recallView(FORM_KEY) || {}), [isSingle, target]);
 
     const [brandId, setBrandId] = useState(saved.brandId ?? null);
+    useEffect(() => {
+        const linked = serviceSelection(location.search);
+        if (linked.brandId == null) return;
+        setBrandId(linked.brandId);
+        setKind(linked.kind);
+        setRegionName(linked.regionName);
+        setGroupName(linked.groupName);
+        setOfferId(linked.offerId);
+    }, [location.search]);
     const [kind, setKind] = useState(saved.kind ?? null);
     const [regionName, setRegionName] = useState(saved.regionName ?? null);
     const [groupName, setGroupName] = useState(saved.groupName ?? null);

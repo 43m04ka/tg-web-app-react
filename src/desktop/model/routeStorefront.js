@@ -1,4 +1,8 @@
-export const routeStorefront = ({pathname, catalogs, products}) => {
+import {pageAtRoute} from '../../shared/lib/pageRoutes';
+
+export const routeStorefront = ({pathname, pages, catalogs, products}) => {
+    const page = pageAtRoute(pages, pathname);
+    if (page) return page.id;
     let catalog = null;
     if (pathname.startsWith('/catalog/') || pathname.startsWith('/subscription/')) {
         const path = pathname.replace(/^\/(catalog|subscription)\//, '');

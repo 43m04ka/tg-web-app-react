@@ -1,4 +1,4 @@
-import {STANDALONE_PAGES, standaloneRoute} from '../../shared/lib/pageRoutes';
+import {STANDALONE_PAGES, standaloneRoute, pageRoute} from '../../shared/lib/pageRoutes';
 import {fallbackBotType} from '../../shared/lib/platform';
 import {regionIcon, regionLabel, regionTitle} from '../../shared/lib/region';
 
@@ -10,7 +10,9 @@ const NAV_TITLES = {
     services: 'Сервисы'
 };
 
-export const storefrontRoute = (pageId) => (pageId === null || pageId === undefined ? '/' : `/?store=${pageId}`);
+export const storefrontRoute = (page) => page && typeof page === 'object'
+    ? page.link ? pageRoute(page) : storefrontRoute(page.id)
+    : (page == null ? '/' : `/?store=${page}`);
 
 export const storefrontParam = (search) => {
     const value = Number(new URLSearchParams(search).get('store'));
@@ -41,6 +43,7 @@ const decorate = (entry, pages) => {
 
     return {
         id: entry.structurePageId,
+        link: page?.link || '',
         type: page?.type || null,
         label: regionLabel(page, entry),
         title: regionTitle(page, entry),
@@ -72,7 +75,7 @@ export const sectionList = (startPages, pages, botType) => {
             return {
                 key: type,
                 pageId: item.id,
-                route: standaloneRoute(type),
+                route: pageRoute(item),
                 label: navLabel(type, item.label),
                 note: item.label,
                 icon: item.icon

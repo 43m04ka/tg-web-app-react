@@ -26,8 +26,8 @@ export function useCrumbTrail({catalogId = null, catalogPath = null, current = n
     const openStorefront = useCallback((pageId) => {
         setScopeId(pageId);
         setPageId(pageId);
-        navigate(storefrontRoute(pageId));
-    }, [navigate, setPageId, setScopeId]);
+        navigate(storefrontRoute(pages?.find(p => p.id === pageId) || pageId));
+    }, [navigate, pages, setPageId, setScopeId]);
 
     return useMemo(() => {
         const catalog = (catalogs || []).find((item) => (catalogId !== null

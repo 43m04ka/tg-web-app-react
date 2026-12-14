@@ -1,3 +1,4 @@
+import {useLinkedPage} from '../shared/hooks/useLinkedPage';
 import React, {useEffect, useMemo} from 'react';
 import {Navigate, Route, Routes, useLocation} from 'react-router-dom';
 import DesktopCatalog from './pages/Catalog/DesktopCatalog';
@@ -28,7 +29,7 @@ import {usePlatform} from '../shared/hooks/usePlatform';
 import {closedSection} from '../shared/lib/maintenance';
 import {useStorefrontClosure} from '../shared/hooks/useStorefrontClosure';
 import {hiddenStorefront} from '../shared/lib/storefrontMaintenance';
-import {isStandalonePage, pageTypeOf} from '../shared/lib/pageRoutes';
+import {isStandalonePage, pageTypeOf, pageRoute} from '../shared/lib/pageRoutes';
 import {defaultStorefrontId, pageIdOfType} from './model/desktopNav';
 import Storefront from './pages/Storefront/Storefront';
 
@@ -75,9 +76,13 @@ function EnsureStandalone({type, children}) {
 }
 
 export default function DesktopRoutes({sections}) {
+    const linkedReady = useLinkedPage();
+    const pages = useStructureStore(s => s.pages);
     const location = useLocation();
     const storefrontClosed = useStorefrontClosure(sections);
     const closed = closedSection(location.pathname, sections) || storefrontClosed;
+
+    if (!linkedReady) return null;
 
     if (closed) {
         if (hiddenStorefront(closed)) return <Navigate to="/" replace/>;
@@ -86,8 +91,14 @@ export default function DesktopRoutes({sections}) {
 
     return (
         <Routes location={location}>
+            {(pages || []).filter(p => !['/', '/main', '/steam', '/services'].includes(pageRoute(p))).map(p => (
+                <Route key={`page-${p.id}`} path={pageRoute(p)} element={p.type === 'steam'
+                    ? <EnsureStandalone type="steam"><DesktopSteam/></EnsureStandalone>
+                    : p.type === 'services' ? <EnsureStandalone type="services"><DesktopServices/></EnsureStandalone>
+                        : <Storefront/>}/>
+            ))}
             <Route path="/" element={<Storefront/>}/>
-            <Route path="/main" element={<Navigate to="/" replace/>}/>
+            <Route path="/main" element={<Navigate to={`/${location.search}`} replace/>}/>
             <Route path="/pay" element={<DesktopPay/>}/>
             <Route path="/reviews" element={<Reviews/>}/>
             <Route path="/info/reviews" element={<Navigate to="/reviews" replace/>}/>

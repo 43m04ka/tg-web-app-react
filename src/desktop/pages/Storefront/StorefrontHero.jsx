@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import BannerVideo from '../../../shared/ui/BannerVideo/BannerVideo';
 import {useNavigate} from 'react-router-dom';
 import {discountPercent, formatPrice, formatPromoDate} from '../../../pages/Main/bannerFormat';
 import {ChevronIcon} from '../../shell/DesktopIcons';
@@ -56,6 +57,7 @@ function MainSlide({item, onOpen, onButton}) {
         >
             <span className={style.mainImage} style={imageStyle(item.image, item, isReady, 'center right')} aria-hidden="true"/>
 
+            <BannerVideo src={item.videoUrl} poster={item.image}/>
             <div className={`${style.mainBody} ${item.shade ? '' : style.noShade}`} hidden={!item.title && !item.subtitle && !footnote && !price && !hasButtons}>
                 <span className={style.mainMeta}>
                     {item.subtitle ? <span className={style.mainTag}>{item.subtitle}</span> : null}

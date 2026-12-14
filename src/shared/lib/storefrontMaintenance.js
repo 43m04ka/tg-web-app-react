@@ -1,7 +1,10 @@
+import {pageRoute} from './pageRoutes';
+
 export function filterStorefrontStructure(source, closed = {}) {
     const pages = source.pages || [];
     const blockedPages = new Set(pages.filter((p) => p.isHidden === 1 || closed[p.type] || (closed.main && ['ps', 'ps_india', 'xbox'].includes(p.type))).map((p) => String(p.id)));
     const blockedCatalogs = new Set((source.catalogs || []).filter((c) => blockedPages.has(String(c.structurePageId))).map((c) => String(c.id)));
+    const blockedPagePaths = new Set(pages.filter(p => blockedPages.has(String(p.id))).map(pageRoute));
     const blockedPaths = new Set((source.catalogs || []).filter((c) => blockedCatalogs.has(String(c.id))).map((c) => String(c.path || '').replace(/^\//, '')));
     const blockedProductIds = new Set();
     const allowedProduct = (p) => !p || !blockedCatalogs.has(String(p.catalogId));
@@ -16,6 +19,7 @@ export function filterStorefrontStructure(source, closed = {}) {
         try {
             const url = new URL(value, window.location.origin);
             if (url.origin !== window.location.origin && !['gwstore.ru', 'gwstorebot.ru'].includes(url.hostname)) return false;
+            if (blockedPagePaths.has(url.pathname)) return true;
             for (const key of ['store', 'pageId', 'page']) if (blockedPages.has(url.searchParams.get(key))) return true;
             for (const key of ['catalogId', 'catalog']) if (blockedCatalogs.has(url.searchParams.get(key))) return true;
             const id = url.pathname.split('/').filter(Boolean).pop();

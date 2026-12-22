@@ -229,3 +229,5 @@
     flex: 1;
     min-width: 180px;
 }
+
+@media (max-width: 767px) { .formRow { grid-template-columns: minmax(0, 1fr); } }

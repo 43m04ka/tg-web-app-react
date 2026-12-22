@@ -757,3 +757,5 @@
     min-height: 240px;
     color: var(--a2-text-muted);
 }
+
+@media (max-width: 767px) { .emojiPanel { width: min(372px, calc(100vw - 52px)); } .drop { flex-wrap: wrap; } }

@@ -133,3 +133,5 @@
     font-size: var(--a2-size-xs);
     line-height: 1.5;
 }
+
+@media (max-width: 767px) { .stats { grid-template-columns: minmax(0, 1fr); } }

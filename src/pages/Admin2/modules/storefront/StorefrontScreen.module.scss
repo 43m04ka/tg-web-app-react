@@ -586,3 +586,5 @@
 .deviceTabs {
     margin-top: 10px;
 }
+
+@media (max-width: 767px) { .startGrid, .bannerColumns { grid-template-columns: minmax(0, 1fr); } .phone { width: min(361px, 100%); } .phoneScreen { max-width: 100%; } }

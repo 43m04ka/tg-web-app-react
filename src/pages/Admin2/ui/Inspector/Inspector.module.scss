@@ -11,6 +11,15 @@
     animation: slide var(--a2-motion-slow) var(--a2-ease);
 }
 
+@media (max-width: 1023px) {
+    .inspector:not(.full) { position: fixed; inset: var(--a2-safe-top, 0px) 0 var(--a2-safe-bottom, 0px); width: 100%; height: auto; z-index: 55; border-radius: 0; box-sizing: border-box; }
+    .inspector.full { min-height: 400px; }
+    .inspector .body, .full .body { padding: 14px; }
+    .inspector .footer { flex-wrap: wrap; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    .inspector .tabs { overflow-x: auto; flex: none; }
+    .inspector .rowItem { flex-wrap: wrap; overflow-wrap: anywhere; }
+}
+
 .s {
     width: 360px;
 }

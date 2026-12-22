@@ -7,6 +7,11 @@
     background: var(--a2-bg);
 }
 
+@media (max-width: 1023px) {
+    .screen { min-height: var(--chat-viewport-height, 100dvh); padding: calc(var(--a2-safe-top, 0px) + 16px) 16px calc(var(--a2-safe-bottom, 0px) + 16px); box-sizing: border-box; }
+    .screen .card { box-sizing: border-box; }
+}
+
 .card {
     display: flex;
     flex-direction: column;

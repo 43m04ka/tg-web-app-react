@@ -8,7 +8,7 @@ import style from './Navigation.module.scss';
 const OPEN_DELAY = 140;
 const CLOSE_DELAY = 260;
 
-export default function Navigation({docked, pinned, onTogglePin, theme, onToggleTheme, onSignOut}) {
+export default function Navigation({mobileOpen, onMobileClose, docked, pinned, onTogglePin, theme, onToggleTheme, onSignOut}) {
     const groups = navigationGroups();
     const [open, setOpen] = useState(false);
     const navRef = useRef(null);
@@ -108,12 +108,14 @@ export default function Navigation({docked, pinned, onTogglePin, theme, onToggle
 
     const classes = [
         style.nav,
+        mobileOpen ? style.mobileOpen : '',
         expanded ? style.expanded : style.collapsed,
         floating ? style.floating : '',
     ].join(' ');
 
     return (
         <div className={style.slot}>
+            {mobileOpen ? <button type="button" className={style.mobileBackdrop} aria-label="Закрыть меню" onClick={onMobileClose}/> : null}
             <nav
                 ref={navRef}
                 className={classes}

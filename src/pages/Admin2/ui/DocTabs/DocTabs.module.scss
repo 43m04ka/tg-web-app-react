@@ -253,3 +253,5 @@
 .counterFull {
     color: var(--a2-warning);
 }
+
+@media (max-width: 1023px) { .screen { height: auto; min-height: 100%; min-width: 0; } .body, .pane { flex-direction: column; min-width: 0; } .strip { max-width: 100%; overflow-x: auto; box-sizing: border-box; } .tabs { max-width: 100%; overflow-x: auto; } }

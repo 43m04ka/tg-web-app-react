@@ -270,3 +270,5 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
+
+@media (max-width: 767px) { .sections, .section, .sectionClosed { grid-template-columns: minmax(0, 1fr); } }

@@ -22,6 +22,8 @@ const readPinned = () => {
 export default function AdminShell({theme, onToggleTheme}) {
     const navigate = useNavigate();
     const {pathname} = useLocation();
+    const [mobileOpen, setMobileOpen] = useState(false);
+    useEffect(() => setMobileOpen(false), [pathname]);
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [pinned, setPinned] = useState(readPinned);
 
@@ -89,6 +91,8 @@ export default function AdminShell({theme, onToggleTheme}) {
     return (
         <div className={`${style.shell} ${docked ? '' : style.railed}`}>
             <Navigation
+                mobileOpen={mobileOpen}
+                onMobileClose={() => setMobileOpen(false)}
                 docked={docked}
                 pinned={pinned}
                 onTogglePin={togglePin}
@@ -98,7 +102,7 @@ export default function AdminShell({theme, onToggleTheme}) {
             />
 
             <div className={style.main}>
-                <ContextBar onOpenPalette={() => setPaletteOpen(true)}/>
+                <ContextBar onOpenPalette={() => setPaletteOpen(true)} onToggleNav={() => setMobileOpen((value) => !value)} mobileOpen={mobileOpen}/>
 
                 <div className={style.work}>
                     <Suspense fallback={<div className={style.loading}><SkeletonRows count={6}/></div>}>

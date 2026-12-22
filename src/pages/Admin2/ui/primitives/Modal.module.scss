@@ -11,6 +11,13 @@
     animation: fade var(--a2-motion) var(--a2-ease);
 }
 
+@media (max-width: 767px) {
+    .backdrop { padding: calc(var(--a2-safe-top, 0px) + 8px) 8px calc(var(--a2-safe-bottom, 0px) + 8px); align-items: center; }
+    .backdrop .window { max-height: calc(var(--chat-viewport-height, 100dvh) - var(--a2-safe-top, 0px) - var(--a2-safe-bottom, 0px) - 16px); }
+    .backdrop .body { padding: 12px; }
+    .backdrop .footer { flex-wrap: wrap; }
+}
+
 .window {
     display: flex;
     flex-direction: column;

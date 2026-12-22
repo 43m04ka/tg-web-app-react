@@ -1,3 +1,4 @@
+import CashbackControl, {useCashback} from '../../shared/ui/Loyalty/CashbackControl';
 import {useOrderContact} from '../../shared/hooks/useOrderContact';
 import RequiredPhoneContact from '../Basket/RequiredPhoneContact';
 import {serviceSelection} from './serviceLinks';
@@ -79,6 +80,7 @@ export default function Services() {
 
     const {brand, offer} = view;
 
+    const cashback = useCashback(offer?.price ?? 0);
     const payment = usePaymentMethods({platform, scenario: 'services', total: offer?.price ?? 0});
 
     useEffect(() => {
@@ -169,6 +171,7 @@ export default function Services() {
         }
 
         flow.submit({
+            cashbackRub: cashback.value,
             platform,
             vkMessagesAllowed,
             contact: orderContact.contact,
@@ -182,7 +185,7 @@ export default function Services() {
             title: [brand?.name, offer.groupName, offer.denomination].filter(Boolean).join(' · '),
             manual: isManual(offer)
         });
-    }, [askMessages, orderContact.contact, isReady, flow, platform, user, email, offer, brand, payment.method]);
+    }, [askMessages, orderContact.contact, cashback.value, isReady, flow, platform, user, email, offer, brand, payment.method]);
 
     if (flow.screen === SCREEN.WAITING) {
         return <CodeWaiting order={flow.order} onOpenAgain={flow.openAgain}
@@ -218,7 +221,7 @@ export default function Services() {
             email={email}
             emailError={isTouched && !isEmailReady ? 'Проверьте адрес почты' : null}
             onEmailChange={setEmail}
-            contactField={<RequiredPhoneContact contact={orderContact} isTouched={isTouched}/>}
+            contactField={<><RequiredPhoneContact contact={orderContact} isTouched={isTouched}/><CashbackControl cashback={cashback}/></>}
             paymentPicker={payment.hasChoice ? (
                 <PaymentPicker
                     methods={payment.methods}
@@ -248,7 +251,7 @@ export default function Services() {
                     >
                         {flow.isSending ? 'Создаём заказ…' : 'Оплатить'}
                         {offer && !flow.isSending ? (
-                            <span className={style.primaryPrice}>{money(offer.price)}</span>
+                            <span className={style.primaryPrice}>{money(cashback.total)}</span>
                         ) : null}
                     </button>
 

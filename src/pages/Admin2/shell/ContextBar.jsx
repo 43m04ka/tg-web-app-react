@@ -8,7 +8,7 @@ import style from './ContextBar.module.scss';
 
 const shortcutText = () => (navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl+K');
 
-export default function ContextBar({onOpenPalette}) {
+export default function ContextBar({onOpenPalette, onToggleNav, mobileOpen}) {
     const {pathname} = useLocation();
     const header = usePageHeaderValue();
     const module = moduleOfPath(pathname);
@@ -16,6 +16,7 @@ export default function ContextBar({onOpenPalette}) {
 
     return (
         <header className={style.bar}>
+            <button type="button" className={style.mobileMenu} aria-label="Разделы админки" aria-expanded={mobileOpen} onClick={onToggleNav}>☰</button>
             <div className={style.crumbs}>
                 <span className={style.module}>{module ? module.title : 'Админка'}</span>
                 {title ? (

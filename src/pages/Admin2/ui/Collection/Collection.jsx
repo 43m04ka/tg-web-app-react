@@ -223,6 +223,7 @@ export function Collection({
                                         {columns.map((column) => (
                                             <td
                                                 key={column.id}
+                                                data-label={column.title}
                                                 className={classes(column.align === 'right' && style.right)}
                                             >
                                                 {column.cell(row)}

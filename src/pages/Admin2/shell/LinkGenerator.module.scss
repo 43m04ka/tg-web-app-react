@@ -17,3 +17,5 @@
 
 .launch svg { width: 15px; height: 15px; }
 .launch:hover { color: var(--a2-text-muted); border-color: var(--a2-border-strong); }
+
+@media (max-width: 767px) { .window { left: 8px !important; right: 8px !important; top: calc(var(--a2-safe-top, 0px) + 56px) !important; width: auto; max-height: calc(var(--chat-viewport-height, 100dvh) - var(--a2-safe-top, 0px) - 72px); } }

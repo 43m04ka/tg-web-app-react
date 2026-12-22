@@ -7,6 +7,17 @@
     transition: width var(--a2-motion-slow) var(--a2-ease);
 }
 
+.mobileBackdrop { display: none; }
+
+@media (max-width: 1023px) {
+    .slot { position: static; width: 0; }
+    .slot .nav { position: fixed; top: var(--a2-safe-top, 0px); bottom: var(--a2-safe-bottom, 0px); width: min(300px, 85vw); transform: translateX(-105%); visibility: hidden; transition: transform var(--a2-motion) var(--a2-ease); }
+    .slot .mobileOpen { transform: translateX(0); visibility: visible; }
+    .mobileBackdrop { display: block; position: fixed; inset: 0; border: 0; background: var(--a2-overlay); }
+    .slot .nav .groupText, .slot .nav .linkText, .slot .nav .brandText { opacity: 1; visibility: visible; }
+    .slot .nav .footerExtra { display: inline-flex; opacity: 1; visibility: visible; }
+}
+
 .nav {
     position: absolute;
     top: 0;

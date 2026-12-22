@@ -4,3 +4,5 @@
 .result { display: grid; gap: 12px; }
 .row { display: flex; flex-direction: column; gap: 7px; padding: 16px 0; border-top: 1px solid var(--a-border, #353540); overflow-wrap: anywhere; }
 .row span { font-size: 13px; opacity: .8; }
+
+@media (max-width: 767px) { .screen { padding: 12px; } }

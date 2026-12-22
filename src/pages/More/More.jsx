@@ -1,3 +1,4 @@
+import LoyaltyCard from '../../shared/ui/Loyalty/LoyaltyCard';
 import ChatIndicator from '../../shared/ui/ChatIndicator/ChatIndicator';
 import {useActiveChatIds} from '../../shared/hooks/useChatActivity';
 import React, {useCallback, useMemo, useState} from 'react';
@@ -188,6 +189,7 @@ export default function More() {
 
             <section className={style.section}>
                 <AccountCard/>
+                        <LoyaltyCard/>
             </section>
 
             {groups.filter((group) => group.kind === 'list').map((group) => (

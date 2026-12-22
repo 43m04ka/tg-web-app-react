@@ -1,3 +1,4 @@
+import CashbackControl, {useCashback} from '../../shared/ui/Loyalty/CashbackControl';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../store/useSessionStore';
@@ -212,6 +213,7 @@ export default function Checkout() {
     }, [method, accountKind, accountValues, channel, contactValue, email, extraContacts]);
 
     const total = quote?.total ?? 0;
+    const cashback = useCashback(total);
 
     const [methods, setMethods] = useState(() => normalizeMethods(null));
 
@@ -307,6 +309,7 @@ export default function Checkout() {
         }
 
         flow.submit({
+            cashbackRub: cashback.value,
             platform,
             vkGroupId: isVk ? vkGroupId : undefined,
             vkMessagesAllowed,
@@ -340,7 +343,7 @@ export default function Checkout() {
         });
     }, [
         accountKind, accountValues, askMessages, channel, contact, contactValue, email, flow,
-        isReady, isTurkeyCodes, isVk, method, pageId, pageItems, pageType, platform, quote, selected, total, user, vkGroupId
+        cashback.value, isReady, isTurkeyCodes, isVk, method, pageId, pageItems, pageType, platform, quote, selected, total, user, vkGroupId
     ]);
 
     if (flow.screen === SCREEN.WAITING) {
@@ -473,6 +476,7 @@ export default function Checkout() {
                 </section>
 
                 <PromoField promo={quote?.promo || null} onApply={apply} onClear={clear}/>
+                    <CashbackControl cashback={cashback}/>
 
                 <section className={style.block}>
                     <h2 className={style.blockTitle}>Часто спрашивают</h2>
@@ -488,7 +492,7 @@ export default function Checkout() {
                         {quote?.discount > 0 ? (
                             <span className={style.actionOld}>{money(quote.itemsTotal)}</span>
                         ) : null}
-                        <span key={total} className={style.actionTotal}>{money(total)}</span>
+                        <span key={total} className={style.actionTotal}>{money(cashback.total)}</span>
                     </span>
                 </div>
 

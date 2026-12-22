@@ -38,3 +38,5 @@
     font-size: var(--a2-size-xs);
     font-variant-numeric: tabular-nums;
 }
+
+@media (max-width: 767px) { .tabs { overflow-x: auto; max-width: 100%; flex-wrap: nowrap; } }

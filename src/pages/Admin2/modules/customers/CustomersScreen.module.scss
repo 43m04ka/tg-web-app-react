@@ -77,3 +77,5 @@
     color: var(--a2-text-faint);
     font-size: var(--a2-size-xs);
 }
+
+@media (max-width: 767px) { .order { grid-template-columns: 1fr 1fr; gap: 8px; } }

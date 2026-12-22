@@ -392,3 +392,5 @@
     gap: 8px;
     flex-shrink: 0;
 }
+
+@media (max-width: 767px) { .matrix, .supplierRegion { overflow-x: auto; } .matrixHead, .matrixRow { min-width: 880px; } .supplierRow { min-width: 650px; } .linkRow, .stockHead, .code { grid-template-columns: minmax(0, 1fr); } .supplierRegionHead { flex-wrap: wrap; } .supplierFill { margin-left: 0; } }

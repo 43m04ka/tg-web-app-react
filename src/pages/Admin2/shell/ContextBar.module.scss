@@ -79,3 +79,15 @@
     font-family: var(--a2-font-mono);
     font-size: var(--a2-size-xs);
 }
+
+.mobileMenu { display: none; }
+
+@media (max-width: 1023px) {
+    .bar { flex: none; height: auto; min-height: 48px; gap: 8px; padding: 6px 10px; flex-wrap: wrap; }
+    .mobileMenu { display: block; width: 36px; height: 36px; flex: none; color: var(--a2-text); background: var(--a2-card); border: 1px solid var(--a2-border); border-radius: 8px; font-size: 20px; }
+    .crumbs { flex: 1; overflow: hidden; }
+    .tools, .actions { gap: 6px; flex-wrap: wrap; }
+    .subtitle, .search span, .kbd { display: none; }
+    .module { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .search { height: 34px; }
+}

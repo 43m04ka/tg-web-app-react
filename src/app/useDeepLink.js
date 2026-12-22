@@ -28,6 +28,10 @@ export function useDeepLink(isReady) {
         const param = getStartParam();
         if (param === null || param === '') return;
 
+        if (param.startsWith('ref_')) {isHandledRef.current = true; return;}
+        if (param === 'admin' || param === 'admin_messenger') {
+            isHandledRef.current = true; navigate(param === 'admin' ? '/admin' : '/admin/messenger', {replace: true}); return;
+        }
         const linkedRoute = tokenRoute(param);
         if (linkedRoute) {
             isHandledRef.current = true;

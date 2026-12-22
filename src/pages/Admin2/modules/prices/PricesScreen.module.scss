@@ -163,3 +163,5 @@
     font-size: var(--a2-size-s);
     line-height: 1.5;
 }
+
+@media (max-width: 767px) { .table { overflow-x: auto; } .head, .row { min-width: 650px; } .head.wide, .row.wide { min-width: 750px; } }

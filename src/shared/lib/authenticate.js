@@ -1,3 +1,5 @@
+import {captureReferral} from '../api/loyalty';
+import {pendingReferral, forgetReferral} from './referral';
 import {openSession, signInTelegram, signInVk} from '../api/auth';
 import {setAuthToken} from './authToken';
 import {getVkLaunchParams, isVk} from './platform';
@@ -9,6 +11,13 @@ const accept = (result) => {
 };
 
 export async function authenticate(signal) {
+    const referral = pendingReferral();
+    if (referral) {
+        const guest = accept(await openSession(signal));
+        if (guest) {
+            try {await captureReferral(referral, signal); forgetReferral();} catch (error) {if (signal?.aborted) throw error;}
+        }
+    }
     const initData = window.Telegram?.WebApp?.initData;
 
     if (initData) {

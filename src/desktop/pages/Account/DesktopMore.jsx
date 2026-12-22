@@ -1,3 +1,4 @@
+import LoyaltyCard from '../../../shared/ui/Loyalty/LoyaltyCard';
 import ChatIndicator from '../../../shared/ui/ChatIndicator/ChatIndicator';
 import {useActiveChatIds} from '../../../shared/hooks/useChatActivity';
 import React, {useCallback, useMemo, useState} from 'react';
@@ -144,6 +145,7 @@ export default function DesktopMore() {
                     <Reveal as="section" className={style.section}>
                         <h2 className={style.sectionTitle}>Аккаунт</h2>
                         <AccountCard/>
+                        <LoyaltyCard/>
                     </Reveal>
 
                     {lists.map((group) => (

@@ -9,6 +9,22 @@
     overflow: hidden;
 }
 
+@media (max-width: 767px) {
+    .collection { flex: none; min-height: 160px; min-width: 0; width: 100%; box-sizing: border-box; }
+    .collection .toolbarMain, .collection .toolbarTail, .collection .bulk, .collection .pagination, .collection .pager { flex-wrap: wrap; }
+    .collection .toolbarSearch { flex-basis: 100%; max-width: none; }
+    .collection .toolbarTail { margin-left: 0; max-width: 100%; }
+    .collection .filters { grid-template-columns: minmax(0, 1fr); }
+    .collection .table, .collection .table tbody { display: block; }
+    .collection .table thead { display: none; }
+    .collection .table tbody tr { display: grid; height: auto; grid-template-columns: minmax(0, 1fr); margin: 8px; border: 1px solid var(--a2-border); border-radius: 9px; overflow: hidden; }
+    .collection .table tbody td { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; max-width: none; width: auto; padding: 8px 10px; white-space: normal; overflow-wrap: anywhere; text-align: right; }
+    .collection .table tbody td::before { content: attr(data-label); color: var(--a2-text-muted); text-align: left; flex-shrink: 0; max-width: 45%; }
+    .collection .table tbody td > * { min-width: 0; }
+    .collection .table .more { justify-content: flex-end; }
+    .collection .table .pick { justify-content: flex-start; }
+}
+
 .toolbar {
     display: flex;
     flex-direction: column;

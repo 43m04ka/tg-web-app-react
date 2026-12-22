@@ -27,7 +27,7 @@ export default function OrderChats() {
     </div>;
 }
 
-function Inbox() {
+export function Inbox({embedded = false}) {
     const [params, setParams] = useSearchParams();
     const selected = /^\d+$/.test(params.get('order') || '') ? params.get('order') : null;
     const [state, setState] = useState('active');
@@ -61,9 +61,9 @@ function Inbox() {
         changeTimer.current = setTimeout(() => setRefresh((value) => value + 1), 200);
     };
     const select = (id) => setParams(id ? {order: String(id)} : {});
-    return <div className={`${style.screen} ${selected ? style.selected : ''}`}>
-        <header className={style.header}><span className={style.logo}><BubbleIcon/></span><strong>Чаты заказов</strong><a href="/admin/orders">Админка</a>
-            <button type="button" onClick={signOut}>Выйти</button></header>
+    return <div className={`${style.screen} ${embedded ? style.embedded : ''} ${selected ? style.selected : ''}`}>
+        {!embedded ? <header className={style.header}><span className={style.logo}><BubbleIcon/></span><strong>Чаты заказов</strong><a href="/admin/orders">Админка</a>
+            <button type="button" onClick={signOut}>Выйти</button></header> : null}
         <aside className={style.sidebar}>
             <div className={style.toolbar}><div className={style.filters}>{[{key: 'active', label: 'Активные'}, {key: 'all', label: 'Все'}].map((item) =>
                 <button key={item.key} type="button" aria-pressed={state === item.key}

@@ -5,6 +5,8 @@
     max-width: 1180px;
 }
 
+@media (max-width: 767px) { .blockBody { overflow-x: auto; } .grid { grid-template-columns: minmax(0, 1fr); } }
+
 .block {
     display: flex;
     flex-direction: column;

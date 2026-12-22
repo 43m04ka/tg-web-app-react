@@ -1,5 +1,6 @@
 import {useOrderContact} from '../../../shared/hooks/useOrderContact';
 import RequiredPhoneContact from '../../../pages/Basket/RequiredPhoneContact';
+import CashbackControl, {useCashback} from '../../../shared/ui/Loyalty/CashbackControl';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../../store/useSessionStore';
@@ -108,6 +109,7 @@ export default function DesktopSteam() {
 
     const amount = Number(amountText);
     const {quote, isLoading, error: quoteError} = useSteamQuote(amount);
+    const cashback = useCashback(quote?.total ?? 0);
 
     const payment = usePaymentMethods({platform, scenario: 'steam', total: quote?.total ?? 0});
 
@@ -149,6 +151,7 @@ export default function DesktopSteam() {
         if (!isReady || flow.isSending) return;
 
         flow.submit({
+            cashbackRub: cashback.value,
             platform,
             contact: orderContact.contact,
             contactChannel: orderContact.channel,
@@ -158,7 +161,7 @@ export default function DesktopSteam() {
             paymentMethod: payment.method,
             amount
         });
-    }, [orderContact.contact, isReady, flow, platform, user, email, login, amount, payment.method]);
+    }, [orderContact.contact, cashback.value, isReady, flow, platform, user, email, login, amount, payment.method]);
 
     if (flow.screen === SCREEN.WAITING) {
         return <SteamWaitingDesktop order={flow.order} onOpenAgain={flow.openAgain}
@@ -393,13 +396,14 @@ export default function DesktopSteam() {
                         <div className={`${style.flowSide} ${style.flowSideEnd}`}>
                             <span className={style.flowLabel}>К оплате</span>
                             <span key={`t${quote?.total}`} className={`${style.flowValue} ${style.flowValuePay}`}>
-                                {quote ? money(quote.total) : isLoading ? '…' : '—'}
+                                {quote ? money(cashback.total) : isLoading ? '…' : '—'}
                             </span>
                         </div>
                     </div>
 
                     <span className={style.auto}>Пополнение происходит автоматически после оплаты</span>
 
+                    <CashbackControl cashback={cashback}/>
                     <div className={style.summaryRow}>
                         <span className={style.summaryLabel}>
                             {percent > 0 ? `Комиссия сервиса ${percent}%` : 'Комиссия сервиса'}
@@ -445,7 +449,7 @@ export default function DesktopSteam() {
                         {flow.isSending ? <Spinner/> : null}
                         {flow.isSending
                             ? 'Создаём заказ…'
-                            : quote ? `Оплатить ${money(quote.total)}` : 'Пополнить баланс'}
+                            : quote ? `Оплатить ${money(cashback.total)}` : 'Пополнить баланс'}
                     </button>
 
                     <LegalNote className={style.legal} action="Оплатить"/>

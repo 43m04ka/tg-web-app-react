@@ -1,7 +1,7 @@
 .dock {
     position: fixed;
     right: 0;
-    bottom: 0;
+    bottom: var(--a2-safe-bottom, 0px);
     left: var(--a2-nav-offset, var(--a2-nav-width));
     z-index: 40;
     display: flex;
@@ -252,3 +252,5 @@
 .placeholder {
     flex: none;
 }
+
+@media (max-width: 767px) { .bar { gap: 8px; padding: 0 10px; } .barProgress { width: 70px; } .barNotices { font-size: 11px; } .panel { max-height: 65dvh; overflow-y: auto; } }

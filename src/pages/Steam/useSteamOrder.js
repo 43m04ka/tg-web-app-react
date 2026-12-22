@@ -1,3 +1,4 @@
+import {useCheckoutRequest} from '../../shared/hooks/useCheckoutRequest';
 import {useNavigate} from 'react-router-dom';
 import {notifyChatChange} from '../../shared/api/orderChat';
 import {useCallback, useEffect, useRef, useState} from 'react';
@@ -31,6 +32,7 @@ const isPendingToday = (order) => {
 
 export function useSteamOrder(userId) {
     const navigate = useNavigate();
+    const checkoutRequest = useCheckoutRequest();
     const [screen, setScreen] = useState(SCREEN.NONE);
     const [order, setOrder] = useState(null);
     const [isSending, setSending] = useState(false);
@@ -52,6 +54,7 @@ export function useSteamOrder(userId) {
 
     const close = useCallback(() => {
         stopPolling();
+        checkoutRequest.clear();
         setScreen(SCREEN.NONE);
         setOrder(null);
         setError('');
@@ -141,13 +144,15 @@ export function useSteamOrder(userId) {
 
     const submit = useCallback(async (payload) => {
         if (isSending) return null;
+        const request = checkoutRequest.begin({...payload, userId});
+        if (!request) return null;
 
         setSending(true);
         setError('');
         setLoginError('');
 
         try {
-            const result = await createSteamOrder({...payload, userId});
+            const result = await createSteamOrder(request);
 
             if (!result.ok) {
                 const message = typeof result.error === 'string' ? result.error : '';
@@ -180,6 +185,7 @@ export function useSteamOrder(userId) {
             setError(requestError.message || 'Не удалось создать заказ. Попробуйте ещё раз.');
             return null;
         } finally {
+            checkoutRequest.finish();
             setSending(false);
         }
     }, [isSending, userId, watch, navigate]);

@@ -113,3 +113,5 @@
     background: var(--a2-card);
     object-fit: cover;
 }
+
+@media (max-width: 767px) { .pair { grid-template-columns: minmax(0, 1fr); } }

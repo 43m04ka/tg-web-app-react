@@ -1,3 +1,4 @@
+import CashbackControl, {useCashback} from '../../../shared/ui/Loyalty/CashbackControl';
 import {useOrderContact} from '../../../shared/hooks/useOrderContact';
 import RequiredPhoneContact from '../../../pages/Basket/RequiredPhoneContact';
 import {serviceSelection, serviceRoute} from '../../../pages/Services/serviceLinks';
@@ -130,6 +131,7 @@ export default function DesktopServices() {
 
     const {brand, brandIndex, kinds, regions, groups, groupKey, groupName: viewGroupName, offers, offer} = view;
 
+    const cashback = useCashback(offer?.price ?? 0);
     const payment = usePaymentMethods({platform, scenario: 'services', total: offer?.price ?? 0});
 
     useEffect(() => {
@@ -181,6 +183,7 @@ export default function DesktopServices() {
         if (!isReady || flow.isSending) return;
 
         flow.submit({
+            cashbackRub: cashback.value,
             platform,
             contact: orderContact.contact,
             contactChannel: orderContact.channel,
@@ -193,7 +196,7 @@ export default function DesktopServices() {
             title: [brand?.name, offer.groupName, offer.denomination].filter(Boolean).join(' · '),
             manual: isManual(offer)
         });
-    }, [orderContact.contact, isReady, flow, platform, user, email, offer, brand, payment.method]);
+    }, [orderContact.contact, cashback.value, isReady, flow, platform, user, email, offer, brand, payment.method]);
 
     if (flow.screen === SCREEN.WAITING) {
         return <CodeWaitingDesktop order={flow.order} onOpenAgain={flow.openAgain}
@@ -536,10 +539,11 @@ export default function DesktopServices() {
 
                     <span className={style.divider} aria-hidden="true"/>
 
+                    <CashbackControl cashback={cashback}/>
                     <div className={style.totalRow}>
                         <span className={style.totalLabel}>К оплате</span>
                         <span key={offer?.price} className={style.totalValue}>
-                            {offer ? money(offer.price) : '—'}
+                            {offer ? money(cashback.total) : '—'}
                         </span>
                     </div>
 

@@ -1,3 +1,4 @@
+import {useCheckoutRequest} from '../../shared/hooks/useCheckoutRequest';
 import {useNavigate} from 'react-router-dom';
 import {notifyChatChange} from '../../shared/api/orderChat';
 import {useCallback, useEffect, useRef, useState} from 'react';
@@ -26,6 +27,7 @@ const isPendingToday = (order) => {
 
 export function useOrderFlow(userId) {
     const navigate = useNavigate();
+    const checkoutRequest = useCheckoutRequest();
     const [screen, setScreen] = useState(SCREEN.NONE);
     const [order, setOrder] = useState(null);
     const [snapshot, setSnapshot] = useState(null);
@@ -47,6 +49,7 @@ export function useOrderFlow(userId) {
 
     const close = useCallback(() => {
         stopPolling();
+        checkoutRequest.clear();
         setScreen(SCREEN.NONE);
         setOrder(null);
         setSnapshot(null);
@@ -114,12 +117,14 @@ export function useOrderFlow(userId) {
 
     const submit = useCallback(async (payload, snapshotData) => {
         if (isSending) return null;
+        const request = checkoutRequest.begin({...payload, userId});
+        if (!request) return null;
 
         setSending(true);
         setError('');
 
         try {
-            const result = await createOrder({...payload, userId});
+            const result = await createOrder(request);
 
             if (!result.ok) {
                 setError(result.error || 'Не удалось оформить заказ. Попробуйте ещё раз.');
@@ -143,6 +148,7 @@ export function useOrderFlow(userId) {
             setError(requestError.message || 'Не удалось оформить заказ. Попробуйте ещё раз.');
             return null;
         } finally {
+            checkoutRequest.finish();
             setSending(false);
         }
     }, [isSending, userId, watch, navigate]);

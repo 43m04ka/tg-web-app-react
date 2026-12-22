@@ -1,3 +1,4 @@
+import CustomerCashback from '../loyalty/CustomerCashback';
 import React, {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {
@@ -29,6 +30,7 @@ import {
 import style from './CustomersScreen.module.scss';
 
 const TABS = [
+    {id: 'cashback', title: 'Кешбэк'},
     {id: 'orders', title: 'Заказы'},
     {id: 'basket', title: 'Корзина'},
     {id: 'favorites', title: 'Избранное'}
@@ -126,6 +128,7 @@ export default function CustomerInspector({id, onClose}) {
                 />
             </InspectorSection>
 
+            {tab === 'cashback' ? <CustomerCashback key={id} id={id}/> : null}
             {tab === 'orders' ? (
                 <InspectorSection title="Заказы" note={orders.length >= 100 ? 'Показаны последние сто.' : ''}>
                     {orders.length === 0 ? (

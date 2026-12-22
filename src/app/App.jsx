@@ -8,6 +8,8 @@ import AppRoutes from './AppRoutes';
 import Maintenance from '../pages/Maintenance/Maintenance';
 import Pay from '../pages/Pay/Pay';
 import Marketplace from '../pages/Marketplace/Marketplace';
+import {getStartParam} from '../shared/lib/telegram';
+import {tokenRoute} from '../shared/lib/projectLinks';
 import {readPending} from '../pages/Pay/payModel';
 import BackButton from '../shared/ui/BackButton/BackButton';
 import NavBar from '../shared/ui/NavBar/NavBar';
@@ -24,7 +26,7 @@ import {useChatActivity} from '../shared/hooks/useChatActivity';
 // Админка грузится отдельным чанком: она весит больше самой витрины, а покупателю
 // не нужна никогда.
 const Admin2 = lazy(() => import('../pages/Admin2'));
-const OrderChats = lazy(() => import('../pages/OrderChat/OrderChats'));
+
 const DesktopShell = lazy(() => import('../desktop/DesktopShell'));
 const StandalonePay = lazy(() => import('../desktop/StandalonePay'));
 
@@ -45,7 +47,11 @@ export default function App() {
     // Раньше /admin проваливался в общий catch-all и уезжал на выбор витрины.
     // Ветка стоит до техработ и до сплеша намеренно: админка нужна именно тогда,
     // когда витрина выключена или данные не грузятся.
-    if (pathname === '/order-chats') return <Suspense fallback={<Splash/>}><OrderChats/></Suspense>;
+    if (pathname === '/order-chats') return <Navigate to={`/admin/messenger${search}`} replace/>;
+
+    const start = getStartParam() || '';
+    const adminStart = start === 'admin' ? '/admin' : start === 'admin_messenger' ? '/admin/messenger' : tokenRoute(start);
+    if (pathname === '/' && adminStart?.startsWith('/admin')) return <Navigate to={adminStart} replace/>;
 
     if (pathname.startsWith('/admin')) {
         return (

@@ -1,5 +1,6 @@
 import {useOrderContact} from '../../shared/hooks/useOrderContact';
 import RequiredPhoneContact from '../Basket/RequiredPhoneContact';
+import CashbackControl, {useCashback} from '../../shared/ui/Loyalty/CashbackControl';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../store/useSessionStore';
@@ -66,6 +67,7 @@ export default function Steam() {
     const amount = Number(amountText);
 
     const {quote, isLoading, error: quoteError} = useSteamQuote(amount);
+    const cashback = useCashback(quote?.total ?? 0);
 
     const payment = usePaymentMethods({platform, scenario: 'steam', total: quote?.total ?? 0});
 
@@ -120,6 +122,7 @@ export default function Steam() {
         }
 
         flow.submit({
+            cashbackRub: cashback.value,
             platform,
             vkMessagesAllowed,
             contact: orderContact.contact,
@@ -130,7 +133,7 @@ export default function Steam() {
             paymentMethod: payment.method,
             amount
         });
-    }, [askMessages, orderContact.contact, isReady, flow, platform, user, email, login, amount, payment.method]);
+    }, [askMessages, orderContact.contact, cashback.value, isReady, flow, platform, user, email, login, amount, payment.method]);
 
     if (flow.screen === SCREEN.WAITING) {
         return <SteamWaiting order={flow.order} onOpenAgain={flow.openAgain}
@@ -263,7 +266,8 @@ export default function Steam() {
                     </section>
                 ) : null}
 
-                <div className={style.summary}>
+                <CashbackControl cashback={cashback}/>
+                    <div className={style.summary}>
                     <div className={style.summaryRow}>
                         <span>Зачислим на баланс</span>
                         <span className={style.summaryValue}>
@@ -281,7 +285,7 @@ export default function Steam() {
                     <div className={style.summaryRow}>
                         <span className={style.summaryTotalLabel}>К оплате</span>
                         <span key={quote?.total} className={style.summaryTotal}>
-                            {quote ? money(quote.total) : isLoading ? '…' : '—'}
+                            {quote ? money(cashback.total) : isLoading ? '…' : '—'}
                         </span>
                     </div>
 

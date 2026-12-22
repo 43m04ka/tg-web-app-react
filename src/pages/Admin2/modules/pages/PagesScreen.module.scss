@@ -401,3 +401,5 @@
         height: 70vh;
     }
 }
+
+@media (max-width: 767px) { .form, .editor, .columns { grid-template-columns: minmax(0, 1fr); } .mobilePreview { max-width: 100%; } }

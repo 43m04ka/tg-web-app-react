@@ -208,3 +208,5 @@
     color: var(--a2-text-muted);
     font-size: var(--a2-size-s);
 }
+
+@media (max-width: 767px) { .methodRow, .methodRowActive { grid-template-columns: minmax(0, 1fr); } }

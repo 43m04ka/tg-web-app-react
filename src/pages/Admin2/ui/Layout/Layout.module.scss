@@ -72,3 +72,11 @@
     display: grid;
     gap: 10px;
 }
+
+@media (max-width: 1023px) {
+    .workspace { flex-direction: column; height: auto; min-height: 100%; }
+    .panel { flex: none; min-height: 200px; width: 100%; box-sizing: border-box; }
+    .head, .actions { flex-wrap: wrap; }
+    .scroll { overflow-x: auto; }
+    .grid { grid-template-columns: minmax(0, 1fr) !important; }
+}

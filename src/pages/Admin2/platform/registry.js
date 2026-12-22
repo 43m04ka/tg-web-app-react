@@ -1,3 +1,5 @@
+import messenger from '../modules/messenger/module';
+import loyalty from '../modules/loyalty/module';
 import overview from '../modules/overview/module';
 import orders from '../modules/orders/module';
 import marketplace from '../modules/marketplace/module';
@@ -32,7 +34,7 @@ export const GROUPS = [
     {id: 'tools', title: 'Инструменты'},
 ];
 
-const REGISTERED = [overview, orders, marketplace, customers, playstation, steam, payments, promo, products, catalogs, prices, services, subscriptions, desktop, start, storefront, pages, broadcast, media, settings, access, agent, kit, reviews];
+const REGISTERED = [messenger, loyalty, overview, orders, marketplace, customers, playstation, steam, payments, promo, products, catalogs, prices, services, subscriptions, desktop, start, storefront, pages, broadcast, media, settings, access, agent, kit, reviews];
 
 export const modules = REGISTERED
     .slice()

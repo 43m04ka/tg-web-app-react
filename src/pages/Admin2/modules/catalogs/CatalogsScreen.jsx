@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {
@@ -101,7 +102,7 @@ export default function CatalogsScreen() {
     const activeId = id ? String(id) : null;
 
     const go = useCallback(
-        (tabId) => navigate(withQuery(tabId ? `/admin/catalogs/${tabId}` : '/admin/catalogs')),
+        (tabId) => navigate(withQuery(tabId ? `${ADMIN_PATH}/catalogs/${tabId}` : `${ADMIN_PATH}/catalogs`)),
         [navigate, withQuery]
     );
 

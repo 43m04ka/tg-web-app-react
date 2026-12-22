@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useMemo, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {
@@ -87,7 +88,7 @@ export default function StorefrontScreen() {
 
     const openPage = useCallback((next) => {
         setEditing(null);
-        navigate(`/admin/storefront/page/${next.id}`);
+        navigate(`${ADMIN_PATH}/storefront/page/${next.id}`);
     }, [navigate]);
 
     const reorder = useCallback(async (id, delta) => {
@@ -314,7 +315,7 @@ export default function StorefrontScreen() {
                 <PageInspector
                     page={editing.item}
                     onClose={() => setEditing(null)}
-                    onRemoved={() => navigate('/admin/storefront')}
+                    onRemoved={() => navigate(`${ADMIN_PATH}/storefront`)}
                 />
             ) : null}
 

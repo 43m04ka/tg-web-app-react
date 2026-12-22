@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {Button, ButtonRow, Field, Input, Note, Toggle} from '../../ui';
@@ -36,7 +37,7 @@ export default function BrandForm({brand}) {
     const remove = useMutation(deleteBrand, {
         invalidates: [keys.services],
         done: 'Бренд удалён',
-        onDone: () => navigate('/admin/services'),
+        onDone: () => navigate(`${ADMIN_PATH}/services`),
     });
 
     const dirty = useMemo(() => {

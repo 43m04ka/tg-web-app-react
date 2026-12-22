@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import CustomerCashback from '../loyalty/CustomerCashback';
 import React, {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
@@ -140,7 +141,7 @@ export default function CustomerInspector({id, onClose}) {
                                     key={order.id}
                                     type="button"
                                     className={style.order}
-                                    onClick={() => navigate(`/admin/orders/${order.id}`)}
+                                    onClick={() => navigate(`${ADMIN_PATH}/orders/${order.id}`)}
                                 >
                                     <Mono>{`#${order.id}`}</Mono>
                                     <Time value={order.createdAt}/>

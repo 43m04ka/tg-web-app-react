@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {
@@ -226,7 +227,7 @@ export default function CatalogInspector({catalog, pages, queue, active = true, 
                         <Button
                             size="s"
                             variant="secondary"
-                            onClick={() => navigate(`/admin/products?catalogId=${catalog.id}`)}
+                            onClick={() => navigate(`${ADMIN_PATH}/products?catalogId=${catalog.id}`)}
                         >
                             Товары каталога →
                         </Button>

@@ -5,9 +5,9 @@ import {usePlatform} from '../shared/hooks/usePlatform';
 import {useStructureStore} from '../store/useStructureStore';
 import {allStorefrontsClosed} from '../shared/lib/storefrontMaintenance';
 import {closedCount, closedDomain, normalizeDomains, normalizeSections, sectionsFor} from '../shared/lib/maintenance';
+import {isAdminPath} from '../shared/config/admin';
 
 const BYPASS_STORAGE_KEY = 'maintenance_bypass';
-const ADMIN_PATHS = ['/admin'];
 const POLL_MS = 30000;
 
 const hasBypass = () => {
@@ -17,7 +17,7 @@ const hasBypass = () => {
     if (params.get('bypass') === 'true') return true;
     if (sessionStorage.getItem(BYPASS_STORAGE_KEY) === 'true') return true;
 
-    return ADMIN_PATHS.some((path) => window.location.pathname.startsWith(path));
+    return isAdminPath(window.location.pathname);
 };
 
 export function useMaintenance() {

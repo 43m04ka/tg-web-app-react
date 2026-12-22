@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useMemo} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {Badge, Button, Collection, Mono, Tabs, Workspace, useCollectionState} from '../../ui';
@@ -83,12 +84,12 @@ export default function PagesScreen() {
         }
     ].filter(Boolean), [section]);
 
-    const open = useCallback((row) => navigate(withQuery(`/admin/pages/${row.id}`)), [navigate, withQuery]);
-    const close = useCallback(() => navigate(withQuery('/admin/pages')), [navigate, withQuery]);
-    const startNew = useCallback(() => navigate(withQuery('/admin/pages/new')), [navigate, withQuery]);
+    const open = useCallback((row) => navigate(withQuery(`${ADMIN_PATH}/pages/${row.id}`)), [navigate, withQuery]);
+    const close = useCallback(() => navigate(withQuery(`${ADMIN_PATH}/pages`)), [navigate, withQuery]);
+    const startNew = useCallback(() => navigate(withQuery(`${ADMIN_PATH}/pages/new`)), [navigate, withQuery]);
 
     const onSaved = useCallback((page, wasNew) => {
-        if (wasNew && page?.id) navigate(withQuery(`/admin/pages/${page.id}`), {replace: true});
+        if (wasNew && page?.id) navigate(withQuery(`${ADMIN_PATH}/pages/${page.id}`), {replace: true});
     }, [navigate, withQuery]);
 
     const tabs = <Tabs items={[...SECTIONS, {id: 'reports', title: 'Жалобы'}].map((item) => ({id: item.id, title: item.title}))} value={section} onChange={(next) => patch({section: next, search: ''})}/>;

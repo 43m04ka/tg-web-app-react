@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../shared/config/admin';
 import React, {useEffect, useRef, useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import LoginScreen from '../Admin2/shell/LoginScreen';
@@ -62,7 +63,7 @@ export function Inbox({embedded = false}) {
     };
     const select = (id) => setParams(id ? {order: String(id)} : {});
     return <div className={`${style.screen} ${embedded ? style.embedded : ''} ${selected ? style.selected : ''}`}>
-        {!embedded ? <header className={style.header}><span className={style.logo}><BubbleIcon/></span><strong>Чаты заказов</strong><a href="/admin/orders">Админка</a>
+        {!embedded ? <header className={style.header}><span className={style.logo}><BubbleIcon/></span><strong>Чаты заказов</strong><a href={`${ADMIN_PATH}/orders`}>Админка</a>
             <button type="button" onClick={signOut}>Выйти</button></header> : null}
         <aside className={style.sidebar}>
             <div className={style.toolbar}><div className={style.filters}>{[{key: 'active', label: 'Активные'}, {key: 'all', label: 'Все'}].map((item) =>

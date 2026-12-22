@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../shared/config/admin';
 import messenger from '../modules/messenger/module';
 import loyalty from '../modules/loyalty/module';
 import overview from '../modules/overview/module';
@@ -25,7 +26,7 @@ import agent from '../modules/agent/module';
 import kit from '../modules/kit/module';
 import reviews from '../modules/reviews/module';
 
-export const BASE = '/admin';
+export const BASE = ADMIN_PATH;
 
 export const GROUPS = [
     {id: 'money', title: 'Деньги'},

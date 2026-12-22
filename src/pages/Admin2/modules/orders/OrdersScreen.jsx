@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {
@@ -214,8 +215,8 @@ export default function OrdersScreen() {
         },
     ]), []);
 
-    const openOrder = useCallback((row) => navigate(withQuery(`/admin/orders/${row.id}`)), [navigate, withQuery]);
-    const closeOrder = useCallback(() => navigate(withQuery('/admin/orders')), [navigate, withQuery]);
+    const openOrder = useCallback((row) => navigate(withQuery(`${ADMIN_PATH}/orders/${row.id}`)), [navigate, withQuery]);
+    const closeOrder = useCallback(() => navigate(withQuery(`${ADMIN_PATH}/orders`)), [navigate, withQuery]);
 
     return (
         <Workspace>

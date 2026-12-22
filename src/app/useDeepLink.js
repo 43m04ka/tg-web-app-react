@@ -7,6 +7,7 @@ import {standaloneRoute} from '../shared/lib/pageRoutes';
 import {reviewStartRoute} from '../pages/Reviews/reviewFormModel';
 
 import {tokenRoute} from '../shared/lib/projectLinks';
+import {adminStartRoute} from '../shared/config/admin';
 
 const CATALOG_PREFIX = 'catalog_';
 
@@ -29,8 +30,9 @@ export function useDeepLink(isReady) {
         if (param === null || param === '') return;
 
         if (param.startsWith('ref_')) {isHandledRef.current = true; return;}
-        if (param === 'admin' || param === 'admin_messenger') {
-            isHandledRef.current = true; navigate(param === 'admin' ? '/admin' : '/admin/messenger', {replace: true}); return;
+        const adminRoute = adminStartRoute(param);
+        if (adminRoute) {
+            isHandledRef.current = true; navigate(adminRoute, {replace: true}); return;
         }
         const linkedRoute = tokenRoute(param);
         if (linkedRoute) {

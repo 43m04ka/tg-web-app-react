@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {Badge, Button, Collection, Mono, Select, Time, Workspace, useCollectionState} from '../../ui';
@@ -97,8 +98,8 @@ export default function CustomersScreen() {
         }
     ]), []);
 
-    const openCustomer = useCallback((row) => navigate(withQuery(`/admin/customers/${row.id}`)), [navigate, withQuery]);
-    const closeCustomer = useCallback(() => navigate(withQuery('/admin/customers')), [navigate, withQuery]);
+    const openCustomer = useCallback((row) => navigate(withQuery(`${ADMIN_PATH}/customers/${row.id}`)), [navigate, withQuery]);
+    const closeCustomer = useCallback(() => navigate(withQuery(`${ADMIN_PATH}/customers`)), [navigate, withQuery]);
 
     return (
         <Workspace>

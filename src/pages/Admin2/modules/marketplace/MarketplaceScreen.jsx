@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {
@@ -279,8 +280,8 @@ export default function MarketplaceScreen() {
         {id: 'status', title: 'Статус', width: 120, cell: (row) => <StatusBadge status={row.status}/>}
     ], []);
 
-    const open = useCallback((row) => navigate(withQuery(`/admin/marketplace/${row.id}`)), [navigate, withQuery]);
-    const close = useCallback(() => navigate(withQuery('/admin/marketplace')), [navigate, withQuery]);
+    const open = useCallback((row) => navigate(withQuery(`${ADMIN_PATH}/marketplace/${row.id}`)), [navigate, withQuery]);
+    const close = useCallback(() => navigate(withQuery(`${ADMIN_PATH}/marketplace`)), [navigate, withQuery]);
 
     return (
         <Workspace>

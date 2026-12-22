@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {http} from '../../platform/http';
@@ -71,7 +72,7 @@ export default function OverviewScreen() {
     const bars = useMemo(() => barHeights(report?.byDay), [report]);
     const attention = attentionRows(report?.attention);
 
-    const openOrders = (filter) => navigate(`/admin/orders${filter ? `?${filter}` : ''}`);
+    const openOrders = (filter) => navigate(`${ADMIN_PATH}/orders${filter ? `?${filter}` : ''}`);
 
     return (
         <div className={style.screen}>
@@ -307,7 +308,7 @@ export default function OverviewScreen() {
                             ))}
                         </div>
 
-                        <Button size="s" variant="ghost" onClick={() => navigate('/admin/services')}>
+                        <Button size="s" variant="ghost" onClick={() => navigate(`${ADMIN_PATH}/services`)}>
                             Открыть склады
                         </Button>
                     </>

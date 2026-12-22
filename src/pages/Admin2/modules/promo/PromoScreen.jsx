@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useMemo} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {
@@ -82,9 +83,9 @@ export default function PromoScreen() {
         }
     ]), []);
 
-    const openPromo = useCallback((row) => navigate(withQuery(`/admin/promo/${row.id}`)), [navigate, withQuery]);
-    const closePromo = useCallback(() => navigate(withQuery('/admin/promo')), [navigate, withQuery]);
-    const startNew = useCallback(() => navigate(withQuery('/admin/promo/new')), [navigate, withQuery]);
+    const openPromo = useCallback((row) => navigate(withQuery(`${ADMIN_PATH}/promo/${row.id}`)), [navigate, withQuery]);
+    const closePromo = useCallback(() => navigate(withQuery(`${ADMIN_PATH}/promo`)), [navigate, withQuery]);
+    const startNew = useCallback(() => navigate(withQuery(`${ADMIN_PATH}/promo/new`)), [navigate, withQuery]);
 
     const isNew = id === 'new';
     const active = isNew ? null : all.find((promo) => String(promo.id) === String(id)) || null;

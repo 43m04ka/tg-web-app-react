@@ -1,3 +1,4 @@
+import {ADMIN_PATH} from '../../../../shared/config/admin';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {
@@ -178,7 +179,7 @@ export default function ProductsScreen() {
     const activeId = id ? String(id) : null;
 
     const go = useCallback(
-        (tabId) => navigate(withQuery(tabId ? `/admin/products/${tabId}` : '/admin/products')),
+        (tabId) => navigate(withQuery(tabId ? `${ADMIN_PATH}/products/${tabId}` : `${ADMIN_PATH}/products`)),
         [navigate, withQuery]
     );
 

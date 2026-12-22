@@ -9,7 +9,7 @@ import Maintenance from '../pages/Maintenance/Maintenance';
 import Pay from '../pages/Pay/Pay';
 import Marketplace from '../pages/Marketplace/Marketplace';
 import {getStartParam} from '../shared/lib/telegram';
-import {tokenRoute} from '../shared/lib/projectLinks';
+import {ADMIN_PATH, adminStartRoute, isAdminPath} from '../shared/config/admin';
 import {readPending} from '../pages/Pay/payModel';
 import BackButton from '../shared/ui/BackButton/BackButton';
 import NavBar from '../shared/ui/NavBar/NavBar';
@@ -34,7 +34,7 @@ export default function App() {
     useChatActivity();
     const {isReady} = useBootstrap();
     const {isMaintenance, maintenanceUntil, maintenanceSections, maintenancePlatforms} = useMaintenance();
-    const {pathname, search} = useLocation();
+    const {pathname} = useLocation();
     const pageId = useSessionStore((state) => state.pageId);
     const pages = useStructureStore((state) => state.pages);
 
@@ -44,21 +44,15 @@ export default function App() {
     useAccentTheme(!isDesktop);
     useDeepLink(isReady && !isMaintenance);
 
-    // Раньше /admin проваливался в общий catch-all и уезжал на выбор витрины.
-    // Ветка стоит до техработ и до сплеша намеренно: админка нужна именно тогда,
-    // когда витрина выключена или данные не грузятся.
-    if (pathname === '/order-chats') return <Navigate to={`/admin/messenger${search}`} replace/>;
-
     const start = getStartParam() || '';
-    const adminStart = start === 'admin' ? '/admin' : start === 'admin_messenger' ? '/admin/messenger' : tokenRoute(start);
-    if (pathname === '/' && adminStart?.startsWith('/admin')) return <Navigate to={adminStart} replace/>;
+    const adminStart = adminStartRoute(start);
+    if (pathname === '/' && adminStart) return <Navigate to={adminStart} replace/>;
 
-    if (pathname.startsWith('/admin')) {
+    if (isAdminPath(pathname)) {
         return (
             <Suspense fallback={<Splash/>}>
                 <Routes>
-                    <Route path="/admin/*" element={<Admin2/>}/>
-                    <Route path="*" element={<Navigate to={`/admin${pathname.replace(/^\/admin[^/]*/, '')}${search}`} replace/>}/>
+                    <Route path={`${ADMIN_PATH}/*`} element={<Admin2/>}/>
                 </Routes>
             </Suspense>
         );

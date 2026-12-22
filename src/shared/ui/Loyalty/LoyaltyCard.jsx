@@ -6,8 +6,8 @@ import style from './LoyaltyCard.module.scss';
 
 function Icon({name, className = ''}) {
     const paths = {
-        refresh: <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17"/></>,
-        link: <><path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M13 8l1-1a4 4 0 1 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"/></>,
+        refresh: <><path d="M21 12a9 9 0 1 1-3.1-6.8L21 8"/><path d="M21 3v5h-5"/></>,
+        share: <><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></>,
         info: <><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></>,
         chevron: <path d="m8 10 4 4 4-4"/>,
         check: <path d="m5 12 4 4L19 6"/>,
@@ -36,6 +36,7 @@ export default function LoyaltyCard() {
     const account = useSessionStore((state) => state.account);
     const [saved, setSaved] = useState(null);
     const data = saved?.owner === account?.id ? saved : null;
+    const enabled = Boolean(data && ['purchaseBp', 'referralBp', 'spendBp'].some((key) => Number(data.settings?.[key]) > 0));
     const [error, setError] = useState('');
     const [copied, setCopied] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
@@ -63,7 +64,7 @@ export default function LoyaltyCard() {
         return () => controller.abort();
     }, [account?.id, account?.kind, revision]);
     useEffect(() => {
-        if (!invitedOpen || account?.kind !== 'user') return undefined;
+        if (!invitedOpen || !enabled || account?.kind !== 'user') return undefined;
         const controller = new AbortController();
         setInvitedLoading(true);
         fetchInvited(null, controller.signal).then((result) => {
@@ -71,13 +72,13 @@ export default function LoyaltyCard() {
         }).catch(() => {if (!controller.signal.aborted) setInvitedError('Не удалось загрузить приглашённых');})
             .finally(() => {if (!controller.signal.aborted) setInvitedLoading(false);});
         return () => controller.abort();
-    }, [account?.id, account?.kind, invitedOpen]);
+    }, [account?.id, account?.kind, invitedOpen, enabled]);
     useEffect(() => {
         if (!copied) return undefined;
         const timer = setTimeout(() => setCopied(false), 2200);
         return () => clearTimeout(timer);
     }, [copied]);
-    if (account?.kind !== 'user') return null;
+    if (account?.kind !== 'user' || !enabled) return null;
     const copy = async () => {
         try {await navigator.clipboard.writeText(referralLink(data.token)); setCopied(true); setError('');}
         catch {setError('Скопируйте ссылку из подробностей'); setInfoOpen(true);}
@@ -109,7 +110,10 @@ export default function LoyaltyCard() {
         <div className={style.balance} aria-live="polite">{data ? loyaltyMoney(data.balanceKopecks) : '—'}</div>
         {error ? <p className={style.error} role="alert">{error}</p> : null}
         <div className={style.actions}>
-            <button type="button" className={style.inviteButton} disabled={!data} onClick={copy}><Icon name={copied ? 'check' : 'link'}/><span>{copied ? 'Ссылка скопирована' : 'Пригласить друга'}</span></button>
+            <button type="button" className={style.inviteButton} aria-label="Пригласить друга" onClick={copy}><Icon name="share"/>
+                <span className={style.inviteLabel}><span className={copied ? style.labelHidden : ''} aria-hidden={copied}>Пригласить друга</span><span className={!copied ? style.labelHidden : ''} aria-hidden={!copied}>Скопировано</span></span>
+            </button>
+            <span className={style.announcement} role="status" aria-live="polite">{copied ? 'Ссылка скопирована' : ''}</span>
             <button type="button" className={style.infoButton} aria-label="Подробнее о кэшбэке" title="Подробнее о кэшбэке" aria-expanded={infoOpen} aria-controls={`${id}-info`} onClick={() => setInfoOpen((value) => !value)}><Icon name="info"/></button>
         </div>
         <Reveal open={infoOpen} id={`${id}-info`}>

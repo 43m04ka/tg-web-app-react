@@ -5,4 +5,70 @@
 .history { display: grid; gap: 10px; margin-top: 12px; }
 .operation { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border-subtle, #30333b); span { min-width: 0; overflow-wrap: anywhere; } small { display: block; opacity: .7; } strong { white-space: nowrap; } }
 .checkout { background: transparent; label { display: flex; align-items: center; justify-content: space-between; gap: 8px; } input { width: 90px; } > span { opacity: .8; font-size: 12px; } }
+.checkout {
+    gap: 14px;
+    margin: 14px 0;
+    padding: 16px;
+    border-color: var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    color: var(--text);
+    font: 13px/1.5 var(--font-sans);
+    animation: appear 220ms ease both;
+    transition: border-color 200ms ease, background 200ms ease;
+}
+.balanceRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    > span { color: var(--text-muted); }
+    > strong { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+.checkout .spend {
+    position: relative;
+    min-height: 28px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    > span:first-child { display: flex; flex-wrap: wrap; gap: 4px; }
+    strong { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input {
+        position: absolute;
+        right: 0;
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        cursor: inherit;
+    }
+    input:checked + .check { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
+    input:checked + .check svg { opacity: 1; transform: scale(1); }
+    input:focus-visible + .check { outline: 2px solid var(--text-secondary); outline-offset: 3px; }
+    input:disabled + .check { opacity: .4; }
+    &:has(input:disabled) { cursor: default; color: var(--text-muted); }
+    &:hover .check { border-color: var(--text-muted); }
+    &:active .check { transform: scale(.93); }
+}
+.check {
+    display: grid;
+    pointer-events: none;
+    place-items: center;
+    flex: none;
+    width: 23px;
+    height: 23px;
+    box-sizing: border-box;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    background: var(--surface-2);
+    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    svg { width: 18px; height: 18px; opacity: 0; transform: scale(.65); transition: opacity 160ms ease, transform 200ms ease; }
+    path { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}
+.applied { border-color: var(--border-strong); background: var(--surface-2); }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+    .checkout, .check, .check svg { animation: none; transition: none; }
+}
 @media (max-width: 480px) { .card, .checkout { padding: 13px; } .operation { flex-wrap: wrap; } }

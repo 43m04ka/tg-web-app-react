@@ -1,0 +1,20 @@
+.reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 240ms ease, opacity 180ms ease;
+}
+
+.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { transition: none; }
+}

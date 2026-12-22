@@ -44,6 +44,8 @@ export default function DesktopShell({sections}) {
         if (target !== null) setPageId(target);
     }, [urlScope, routeScope, storeParam, setPageId]);
 
+    const isOrderChat = /^\/orders\/[^/]+$/.test(pathname);
+
     const scope = useMemo(() => ({scopeId, setScopeId}), [scopeId]);
 
     useDesktopAccent(scopeId);
@@ -78,11 +80,11 @@ export default function DesktopShell({sections}) {
 
                         <TopBar onSearchOpenChange={setSearchOpen}/>
 
-                        <main className={style.area} ref={areaRef} data-scrollable="">
-                            <div key={pathname} className={style.content}>
+                        <main className={`${style.area} ${isOrderChat ? style.chatArea : ''}`} ref={areaRef} data-scrollable="">
+                            <div key={pathname} className={`${style.content} ${isOrderChat ? style.chatContent : ''}`}>
                                 <DesktopRoutes sections={sections}/>
                             </div>
-                            <SiteFooter/>
+                            {isOrderChat ? null : <SiteFooter/>}
                         </main>
 
                         <CookieNotice/>

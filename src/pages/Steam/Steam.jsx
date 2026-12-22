@@ -1,3 +1,5 @@
+import {useOrderContact} from '../../shared/hooks/useOrderContact';
+import RequiredPhoneContact from '../Basket/RequiredPhoneContact';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../store/useSessionStore';
@@ -34,16 +36,7 @@ import {useAccountEmail} from '../../shared/hooks/useAccountEmail';
 
 const FORM_KEY = 'steam:form';
 
-const fullName = (user) => `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
 
-const nativeContact = (user) => {
-    if (!user?.id || user.isGuest) return null;
-    if (user.platform === 'vk') return `https://vk.com/im/convo/${user.id} \n${fullName(user)}`.trim();
-    if (user.platform !== 'tg') return null;
-    if (user.username) return `@${user.username}`;
-
-    return `${fullName(user) || 'Пользователь Telegram'} \ntg://user?id=${user.id}`;
-};
 
 export default function Steam() {
     const askMessages = useVkMessages();
@@ -61,6 +54,7 @@ export default function Steam() {
     const [login, setLogin] = useState(saved.login || '');
     const [email, setEmail] = useState(saved.email || '');
     useAccountEmail(setEmail);
+    const orderContact = useOrderContact(user, platform, email);
     const [amountText, setAmountText] = useState(saved.amountText || '');
     const [isTouched, setTouched] = useState(false);
 
@@ -89,19 +83,20 @@ export default function Steam() {
     const isLoginReady = isLoginValid(login);
     const isEmailReady = isEmailValid(email);
     const isAmountReady = isAmountValid(amount);
-    const isReady = Boolean(userId) && isLoginReady && isEmailReady && isAmountReady
+    const isReady = Boolean(userId) && orderContact.valid && isLoginReady && isEmailReady && isAmountReady
         && Boolean(quote) && !isLoading && !quoteError;
 
     const blockReason = useMemo(() => {
         if (!isTouched || isReady) return null;
         if (!userId) return 'Не удалось определить ваш профиль — перезапустите приложение';
         if (!isLoginReady) return 'Укажите логин Steam';
+        if (!orderContact.valid) return 'Выберите способ связи и укажите контакт';
         if (!isEmailReady) return 'Укажите почту для чека';
         if (!isAmountReady) return amountError(amountText);
         if (quoteError) return quoteError;
 
         return null;
-    }, [isTouched, isReady, userId, isLoginReady, isEmailReady, isAmountReady, quoteError, amountText]);
+    }, [isTouched, isReady, userId, orderContact.valid, isLoginReady, isEmailReady, isAmountReady, quoteError, amountText]);
 
     const pickPreset = useCallback((value) => {
         hapticSelection();
@@ -127,14 +122,15 @@ export default function Steam() {
         flow.submit({
             platform,
             vkMessagesAllowed,
-            contact: nativeContact(user) || `Почта: ${email.trim()}`,
+            contact: orderContact.contact,
+            contactChannel: orderContact.channel,
             username: user?.username || undefined,
             steamLogin: login.trim(),
             email: email.trim(),
             paymentMethod: payment.method,
             amount
         });
-    }, [askMessages, isReady, flow, platform, user, email, login, amount, payment.method]);
+    }, [askMessages, orderContact.contact, isReady, flow, platform, user, email, login, amount, payment.method]);
 
     if (flow.screen === SCREEN.WAITING) {
         return <SteamWaiting order={flow.order} onOpenAgain={flow.openAgain}
@@ -217,6 +213,8 @@ export default function Steam() {
                         <span className={`${style.blockNote} ${style.blockNoteBad}`}>Проверьте адрес почты</span>
                     ) : null}
                 </section>
+
+                <RequiredPhoneContact contact={orderContact} isTouched={isTouched}/>
 
                 <section className={`${style.block} ${style.amountBlock}`}>
                     <h2 className={style.blockTitle}>Сумма пополнения</h2>

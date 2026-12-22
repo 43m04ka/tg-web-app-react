@@ -65,3 +65,6 @@
     animation: none;
   }
 }
+
+.chatArea { display: flex; flex-direction: column; overflow: hidden; }
+.chatContent { flex: 1 1 0; min-height: 0; padding: 14px var(--d-gutter) 20px; box-sizing: border-box; }

@@ -1,3 +1,5 @@
+import {useOrderContact} from '../../../shared/hooks/useOrderContact';
+import RequiredPhoneContact from '../../../pages/Basket/RequiredPhoneContact';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore, selectUserId} from '../../../store/useSessionStore';
@@ -45,16 +47,7 @@ const LOGIN_NOTES = {
     [LOGIN_CHECK.UNKNOWN]: {tone: 'muted', text: 'Не удалось проверить логин, проверьте его внимательно'}
 };
 
-const fullName = (user) => `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
 
-const nativeContact = (user) => {
-    if (!user?.id || user.isGuest) return null;
-    if (user.platform === 'vk') return `https://vk.com/im/convo/${user.id} \n${fullName(user)}`.trim();
-    if (user.platform !== 'tg') return null;
-    if (user.username) return `@${user.username}`;
-
-    return `${fullName(user) || 'Пользователь Telegram'} \ntg://user?id=${user.id}`;
-};
 
 function Faq({items}) {
     const [openIndex, setOpenIndex] = useState(null);
@@ -106,6 +99,7 @@ export default function DesktopSteam() {
     const [login, setLogin] = useState(saved.login || '');
     const [email, setEmail] = useState(saved.email || '');
     useAccountEmail(setEmail);
+    const orderContact = useOrderContact(user, platform, email);
     const [amountText, setAmountText] = useState(saved.amountText || '');
     const [isTouched, setTouched] = useState(false);
     const [isConfirmed, setConfirmed] = useState(false);
@@ -129,7 +123,7 @@ export default function DesktopSteam() {
     const isLoginChecked = loginCheck !== LOGIN_CHECK.CHECKING && loginCheck !== LOGIN_CHECK.NOT_FOUND;
     const isEmailReady = isEmailValid(email);
     const isAmountReady = isAmountValid(amount);
-    const isReady = Boolean(userId) && isLoginReady && isLoginChecked && isEmailReady && isAmountReady
+    const isReady = Boolean(userId) && orderContact.valid && isLoginReady && isLoginChecked && isEmailReady && isAmountReady
         && isConfirmed && Boolean(quote) && !isLoading && !quoteError;
 
     const blockReason = useMemo(() => {
@@ -138,13 +132,14 @@ export default function DesktopSteam() {
         if (!isLoginReady) return 'Укажите логин Steam';
         if (loginCheck === LOGIN_CHECK.NOT_FOUND) return 'Аккаунт Steam с таким логином не найден';
         if (loginCheck === LOGIN_CHECK.CHECKING) return 'Дождитесь проверки логина Steam';
+        if (!orderContact.valid) return 'Выберите способ связи и укажите контакт';
         if (!isEmailReady) return 'Укажите почту для чека';
         if (!isAmountReady) return amountError(amountText);
         if (quoteError) return quoteError;
         if (!isConfirmed) return 'Подтвердите, что логин Steam указан верно';
 
         return null;
-    }, [isTouched, isReady, userId, isLoginReady, loginCheck, isEmailReady, isAmountReady, quoteError, amountText, isConfirmed]);
+    }, [isTouched, isReady, userId, orderContact.valid, isLoginReady, loginCheck, isEmailReady, isAmountReady, quoteError, amountText, isConfirmed]);
 
     const network = usePaymentNetwork();
 
@@ -155,14 +150,15 @@ export default function DesktopSteam() {
 
         flow.submit({
             platform,
-            contact: nativeContact(user) || `Почта: ${email.trim()}`,
+            contact: orderContact.contact,
+            contactChannel: orderContact.channel,
             username: user?.username || undefined,
             steamLogin: login.trim(),
             email: email.trim(),
             paymentMethod: payment.method,
             amount
         });
-    }, [isReady, flow, platform, user, email, login, amount, payment.method]);
+    }, [orderContact.contact, isReady, flow, platform, user, email, login, amount, payment.method]);
 
     if (flow.screen === SCREEN.WAITING) {
         return <SteamWaitingDesktop order={flow.order} onOpenAgain={flow.openAgain}
@@ -281,6 +277,8 @@ export default function DesktopSteam() {
                                 <span className={`${style.stepNote} ${style.stepNoteBad}`}>Проверьте адрес почты</span>
                             ) : null}
                         </section>
+
+                        <RequiredPhoneContact contact={orderContact} isTouched={isTouched} className={style.contactStep}/>
 
                         <section className={style.step}>
                             <div className={style.stepHead}>

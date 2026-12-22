@@ -1,3 +1,5 @@
+import OrderChatLink from '../../../pages/OrderChat/OrderChatLink';
+import {useActiveChatIds} from '../../../shared/hooks/useChatActivity';
 import React, {useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import EmptyState from '../../../shared/ui/EmptyState/EmptyState';
@@ -30,6 +32,7 @@ const FILTERS = [
 ];
 
 export default function DesktopHistory() {
+    const activeChats = useActiveChatIds();
     const navigate = useNavigate();
     const {items, error, reload} = useAccountList(fetchOrderHistory);
 
@@ -144,7 +147,7 @@ export default function DesktopHistory() {
                                         ))}
                                     </ul>
                                 ) : null}
-
+                                <OrderChatLink orderId={order.id} active={activeChats.includes(order.id)}/>
                                 <OrderCodes codes={order.codes} compact/>
                                 {order.canReview ? <button type="button" className={style.pay} onClick={() => navigate('/reviews/write')}>Оставить отзыв</button> : null}
                                 {order.reviewId ? <span>✓ Отзыв оставлен</span> : null}

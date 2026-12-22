@@ -1,3 +1,5 @@
+import ChatIndicator from '../../../shared/ui/ChatIndicator/ChatIndicator';
+import {useActiveChatIds} from '../../../shared/hooks/useChatActivity';
 import React, {useCallback, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useSessionStore} from '../../../store/useSessionStore';
@@ -16,6 +18,7 @@ import {useScrollMemory} from '../../shell/ScrollAreaContext';
 import {Reveal} from '../../shell/useReveal';
 import AccountCard from '../../../shared/ui/AccountCard/AccountCard';
 import style from './DesktopMore.module.scss';
+import {BubbleIcon} from '../../../pages/OrderChat/ChatIcons';
 
 const PREVIEW_LIMIT = 4;
 
@@ -36,7 +39,9 @@ const pluralOrders = (count) => {
 };
 
 export default function DesktopMore() {
+    const activeChats = useActiveChatIds();
     const navigate = useNavigate();
+    const latestChatId = activeChats.length ? Math.max(...activeChats) : null;
 
     const user = useSessionStore((state) => state.user);
     const account = useSessionStore((state) => state.account);
@@ -108,6 +113,12 @@ export default function DesktopMore() {
                     <span className={style.helloNote}>Заказы, избранное и справка — здесь</span>
                 </span>
 
+                <div className={style.accountActions}>
+                    {latestChatId ? <button type="button" className={style.activeChat} onClick={() => navigate(`/orders/${latestChatId}`)}>
+                        <span className={style.activeChatIcon}><BubbleIcon/></span>
+                        <span className={style.activeChatBody}><span><ChatIndicator/>Есть активный чат</span><strong>Перейти в чат заказа</strong></span>
+                        <ChevronIcon className={style.activeChatArrow}/>
+                    </button> : null}
                 <div className={style.stats}>
                     {stats.map((stat, index) => (
                         <button
@@ -122,10 +133,10 @@ export default function DesktopMore() {
                             ) : (
                                 <span className={style.statValue}>{stat.value === null ? '—' : stat.value}</span>
                             )}
-                            <span className={style.statLabel}>{stat.label}</span>
+                            <span className={style.statLabel}>{stat.label}{stat.key === 'orders' && activeChats.length ? <ChatIndicator/> : null}</span>
                         </button>
                     ))}
-                </div>
+                </div></div>
             </header>
 
             <div className={style.body}>
@@ -214,7 +225,7 @@ export default function DesktopMore() {
                                             type="button"
                                             className={style.order}
                                             style={{'--i': index}}
-                                            onClick={() => navigate('/history')}
+                                            onClick={() => navigate(`/orders/${order.id}`)}
                                         >
                                             <span
                                                 className={isSteamOrder(order)
@@ -225,7 +236,7 @@ export default function DesktopMore() {
                                             </span>
 
                                             <span className={style.orderBody}>
-                                                <span className={style.orderTitle}>{orderTitle(order)}</span>
+                                                <span className={style.orderTitle}>{orderTitle(order)}{activeChats.includes(order.id) ? <ChatIndicator/> : null}</span>
                                                 <span className={style.orderMeta}>
                                                     {[formatOrderDate(order.createdAt), formatMoney(order.total)]
                                                         .filter(Boolean)

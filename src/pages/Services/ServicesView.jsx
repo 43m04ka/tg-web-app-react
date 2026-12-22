@@ -61,6 +61,7 @@ export default function ServicesView({
     email = '',
     emailError = null,
     paymentPicker = null,
+    contactField = null,
     onEmailChange,
     showEmail = true,
     onPickBrand,
@@ -333,6 +334,8 @@ export default function ServicesView({
                                 {emailError ? <span className={style.fieldError}>{emailError}</span> : null}
                             </section>
                         ) : null}
+
+                        {contactField}
 
                         {paymentPicker ? (
                             <section className={style.block}>

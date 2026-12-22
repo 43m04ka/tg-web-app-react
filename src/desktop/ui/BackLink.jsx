@@ -2,18 +2,18 @@ import React, {useCallback} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import style from './BackLink.module.scss';
 
-export default function BackLink({to = '/', label = 'Назад', className}) {
+export default function BackLink({to = '/', label = 'Назад', className, direct = false}) {
     const navigate = useNavigate();
     const location = useLocation();
 
     const goBack = useCallback(() => {
-        if (location.key && location.key !== 'default') {
+        if (!direct && location.key && location.key !== 'default') {
             navigate(-1);
             return;
         }
 
         navigate(to);
-    }, [location.key, navigate, to]);
+    }, [location.key, navigate, to, direct]);
 
     return (
         <button

@@ -19,14 +19,17 @@ import {useSessionStore} from '../store/useSessionStore';
 import {useStructureStore} from '../store/useStructureStore';
 import {isStandalonePage, pageTypeOf} from '../shared/lib/pageRoutes';
 import style from './App.module.scss';
+import {useChatActivity} from '../shared/hooks/useChatActivity';
 
 // Админка грузится отдельным чанком: она весит больше самой витрины, а покупателю
 // не нужна никогда.
 const Admin2 = lazy(() => import('../pages/Admin2'));
+const OrderChats = lazy(() => import('../pages/OrderChat/OrderChats'));
 const DesktopShell = lazy(() => import('../desktop/DesktopShell'));
 const StandalonePay = lazy(() => import('../desktop/StandalonePay'));
 
 export default function App() {
+    useChatActivity();
     const {isReady} = useBootstrap();
     const {isMaintenance, maintenanceUntil, maintenanceSections, maintenancePlatforms} = useMaintenance();
     const {pathname, search} = useLocation();
@@ -42,6 +45,8 @@ export default function App() {
     // Раньше /admin проваливался в общий catch-all и уезжал на выбор витрины.
     // Ветка стоит до техработ и до сплеша намеренно: админка нужна именно тогда,
     // когда витрина выключена или данные не грузятся.
+    if (pathname === '/order-chats') return <Suspense fallback={<Splash/>}><OrderChats/></Suspense>;
+
     if (pathname.startsWith('/admin')) {
         return (
             <Suspense fallback={<Splash/>}>
@@ -98,7 +103,7 @@ export default function App() {
             <main className={style.content}>
                 <AppRoutes sections={maintenanceSections}/>
             </main>
-            {pageId === null || isStandalone || pathname === '/pay' ? null : <NavBar/>}
+            {pathname.startsWith('/orders/') || (pageId === null || isStandalone) && !/^\/(orders\/|history$|more$)/.test(pathname) || pathname === '/pay' ? null : <NavBar/>}
             <LoginSheet/>
         </div>
     );

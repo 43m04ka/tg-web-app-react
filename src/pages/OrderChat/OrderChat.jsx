@@ -14,6 +14,7 @@ import style from './OrderChat.module.scss';
 import ManagerPresence from './ManagerPresence';
 import {useScrollEdges} from './useScrollEdges';
 import {regionIcon} from '../../shared/lib/region';
+import {useChatRead} from './useChatRead';
 
 export const mergeMessages = (previous, incoming) => [...new Map([...previous, ...incoming]
     .map((message) => [message.id, message])).values()].sort((a, b) => a.id - b.id);
@@ -72,6 +73,7 @@ export function OrderConversation({orderId, admin = false, onChange, onBack, bac
     const changeRef = useRef(onChange);
     changeRef.current = onChange;
     const ready = Boolean(data);
+    useChatRead({admin, orderId, messages, scrollRef, ready});
     const draftsRef = useRef(null);
     const textEdges = useScrollEdges(textareaRef, 'y', draft, ready);
     const draftEdges = useScrollEdges(draftsRef, 'x', pendingFiles.length, pendingFiles.length > 0);

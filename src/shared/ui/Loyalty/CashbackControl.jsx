@@ -4,12 +4,13 @@ import {fetchLoyalty} from '../../api/loyalty';
 import {loyaltyMoney} from '../../lib/referral';
 import style from './Loyalty.module.scss';
 
-export function useCashback(total) {
+export function useCashback(total, {promo, onSelect} = {}) {
     const account = useSessionStore((state) => state.account);
     const [data, setData] = useState(null);
     const [enabled, setEnabled] = useState(false);
     const [error, setError] = useState('');
     const [revision, setRevision] = useState(0);
+    useEffect(() => {if (promo) setEnabled(false);}, [promo]);
     useEffect(() => {
         setData(null);
         setEnabled(false);
@@ -22,8 +23,12 @@ export function useCashback(total) {
         return () => {controller.abort(); window.removeEventListener('focus', refresh);};
     }, [account?.id, account?.kind, revision]);
     const max = data ? Math.max(0, Math.min(Math.floor(Number(data.balanceKopecks) / 100), Math.floor(total * data.settings.spendBp / 10000), Math.floor(total - 1))) : 0;
-    const value = enabled ? max : 0;
-    return {data, error, max, value, setEnabled, total: total - value,
+    const value = enabled && !promo ? max : 0;
+    const select = (checked) => {
+        if (checked && onSelect) onSelect();
+        setEnabled(checked);
+    };
+    return {data, error, max, value, setEnabled: select, total: total - value,
         visible: account?.kind === 'user' && Number(data?.balanceKopecks) > 0};
 }
 

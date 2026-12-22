@@ -11,12 +11,27 @@ jest.mock('../../../store/useSessionStore', () => ({useSessionStore: jest.fn()})
 let root, container, current;
 let account;
 const summary = (balance = '123450', spendBp = 5000) => ({balanceKopecks: balance, settings: {spendBp}});
-function Checkout({total = 1590}) {
-    current = useCashback(total);
+function Checkout({total = 1590, promo, onSelect}) {
+    current = useCashback(total, {promo, onSelect});
     return <CashbackControl cashback={current}/>;
 }
 const render = async (total = 1590) => act(async () => root.render(<Checkout total={total}/>));
 const toggle = () => act(() => container.querySelector('input').click());
+
+test('применение промокода снимает кешбэк, выбор кешбэка убирает промокод', async () => {
+    const clear = jest.fn();
+    await render();
+    toggle();
+    expect(current.value).toBe(795);
+    await act(async () => root.render(<Checkout promo={{name: 'SALE'}} onSelect={clear}/>));
+    expect(current.value).toBe(0);
+    expect(container.querySelector('input').checked).toBe(false);
+    toggle();
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(current.value).toBe(0);
+    await act(async () => root.render(<Checkout onSelect={clear}/>));
+    expect(current.value).toBe(795);
+});
 
 beforeEach(() => {
     global.IS_REACT_ACT_ENVIRONMENT = true;

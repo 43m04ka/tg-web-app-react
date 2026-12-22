@@ -341,7 +341,7 @@ export default function DesktopCheckout() {
     }, [method, accountKind, accountValues, channel, contactValue, email, extraContacts]);
 
     const total = quote?.total ?? 0;
-    const cashback = useCashback(total);
+    const cashback = useCashback(total, {promo, onSelect: clear});
 
     useEffect(() => {
         if (!pageId) return undefined;
@@ -397,7 +397,7 @@ export default function DesktopCheckout() {
     const isEmailReady = !needsEmail || isEmailValid(email);
     const isAccountReady = isAccountFilled(orderPageType, accountKind, accountValues);
     const isReady = Boolean(userId) && isContactReady && isEmailReady && isAccountReady
-        && total > 0 && !isLoading && !error;
+        && total > 0 && !isLoading && !error && (quote?.promo?.name || null) === (promo?.name || null);
 
     const blockReason = useMemo(() => {
         if (!isTouched || isReady) return null;

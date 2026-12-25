@@ -4,7 +4,7 @@ import {footerLinks} from '../../shared/textPages/textPageModel';
 import {useTextPageLinks} from '../../shared/textPages/useTextPages';
 import {ScrollAreaContext} from './ScrollAreaContext';
 import {useSiteMenu} from './useSiteMenu';
-import {menuTarget} from '../model/menuModel';
+import {footerItems, menuTarget} from '../model/menuModel';
 import {SITE_CONTACTS, SOCIALS} from '../../shared/lib/siteContacts';
 import BrandLogo from './BrandLogo';
 import paymentLogos from '../assets/payment-logos.png';
@@ -42,7 +42,7 @@ export default function SiteFooter({mobile = false}) {
                         <a className={style.mail} href={`mailto:${SITE_CONTACTS.email}`}>{SITE_CONTACTS.email}</a>
 
                         <p className={style.text}>
-                            Заказы принимаем круглосуточно.<br/>Выдаём ежедневно с 10:00 до 22:00 по МСК.
+                            Прием заказов осуществляется круглосуточно.<br/>Активация и обработка заказов осуществляется с 10:00 до 22:00 по МСК ежедневно.
                         </p>
 
                         <div className={style.socials}>
@@ -67,7 +67,7 @@ export default function SiteFooter({mobile = false}) {
                         {groups.map((group) => (
                             <div key={group.key} className={style.column}>
                                 <span className={style.heading}>{group.title}</span>
-                                {group.items.filter((item) => !item.extra).map((item) => (
+                                {footerItems(group.items).map((item) => (
                                     <a
                                         key={item.key}
                                         className={style.link}

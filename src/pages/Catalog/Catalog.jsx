@@ -22,6 +22,7 @@ import {
 import {cleanPath} from '../Main/catalogSections';
 import {productRoute} from '../../shared/lib/pageRoutes';
 import {FunnelIcon, SortIcon} from './CatalogIcons';
+import {isPreorderCatalog} from '../Product/productView';
 import ProductGrid, {ProductGridSkeleton} from './ProductGrid';
 import FilterSheet from './FilterSheet';
 import {useCatalogProducts} from './useCatalogProducts';
@@ -282,7 +283,7 @@ export default function Catalog() {
                     </div>
                 ) : (
                     <>
-                        <ProductGrid items={items} animate={!isRestored} showRelease onOpen={openProduct}/>
+                        <ProductGrid items={items} animate={!isRestored} showRelease preorderCatalog={isPreorderCatalog(path, title)} onOpen={openProduct}/>
 
                         {hasMore ? (
                             <div ref={sentinelRef} className={style.more}>

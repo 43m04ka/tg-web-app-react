@@ -31,7 +31,7 @@ const toRow = (offer) => ({
     stock: offer.stock || null,
 });
 
-const emptyRow = () => {
+const emptyRow = (mode) => {
     draftSeq += 1;
 
     return {
@@ -41,7 +41,7 @@ const emptyRow = () => {
         denomination: '',
         regionName: 'Россия',
         kind: 'subscription',
-        fulfillment: 'code',
+        fulfillment: mode === 'manual' ? 'manual' : 'code',
         price: '',
         oldPrice: '',
         isHidden: false,
@@ -62,7 +62,7 @@ const serialize = (rows) => rows.map((row, index) => ({
     serialNumber: index,
 }));
 
-export default function OffersMatrix({brand}) {
+export default function OffersMatrix({brand, mode}) {
     const own = useMemo(
         () => (brand.offers || []).filter((offer) => !offer.fromCatalog && offer.fulfillment !== 'supplier'),
         [brand.offers],
@@ -181,7 +181,7 @@ export default function OffersMatrix({brand}) {
             ) : null}
 
             <ButtonRow>
-                <Button variant="secondary" onClick={() => setRows((current) => [...current, emptyRow()])}>
+                <Button variant="secondary" onClick={() => setRows((current) => [...current, emptyRow(mode)])}>
                     Добавить строку
                 </Button>
                 <Button

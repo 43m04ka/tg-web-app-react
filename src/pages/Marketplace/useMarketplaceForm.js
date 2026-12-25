@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
+import {forgetView, recallView, rememberView} from '../../shared/lib/viewMemory';
 import {getTelegramObject} from '../../shared/lib/telegram';
 import {sendMarketplaceOrder} from '../../shared/api/marketplaceOrder';
 import ozon from '../../shared/assets/marketplaces/ozon.png';
@@ -35,6 +36,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const SUPPORT_URL = 'https://t.me/gwstore_admin';
 
+const DRAFT_KEY = 'marketplace:form';
+
 const REQUIRED = ['orderNumber', 'orderDate', 'name'];
 
 const initialForm = () => {
@@ -52,7 +55,7 @@ const initialForm = () => {
 };
 
 export function useMarketplaceForm() {
-    const [form, setForm] = useState(initialForm);
+    const [form, setForm] = useState(() => recallView(DRAFT_KEY) || initialForm());
     const [isTouched, setTouched] = useState(false);
     const [isSending, setSending] = useState(false);
     const [isDone, setDone] = useState(false);
@@ -81,6 +84,9 @@ export function useMarketplaceForm() {
                     : 'Укажите Telegram или WhatsApp';
 
     const update = (key, value) => setForm((current) => ({...current, [key]: value}));
+    useEffect(() => {
+        if (!isDone) rememberView(DRAFT_KEY, form);
+    }, [form, isDone]);
 
     const submit = async () => {
         setTouched(true);
@@ -100,6 +106,7 @@ export function useMarketplaceForm() {
                 return false;
             }
 
+            forgetView(DRAFT_KEY);
             setDone(true);
             return true;
         } catch (requestError) {

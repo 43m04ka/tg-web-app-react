@@ -23,6 +23,16 @@
 
 .date {
   color-scheme: dark;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  &::-webkit-date-and-time-value {
+    text-align: left;
+    min-width: 0;
+  }
   font-family: inherit;
 }
 

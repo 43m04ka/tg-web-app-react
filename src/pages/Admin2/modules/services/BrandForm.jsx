@@ -24,7 +24,7 @@ const toDraft = (brand) => ({
     isHidden: Boolean(brand.isHidden),
 });
 
-export default function BrandForm({brand}) {
+export default function BrandForm({brand, mode, shared}) {
     const navigate = useNavigate();
     const picker = useMediaPicker();
     const [draft, setDraft] = useState(() => toDraft(brand));
@@ -37,7 +37,7 @@ export default function BrandForm({brand}) {
     const remove = useMutation(deleteBrand, {
         invalidates: [keys.services],
         done: 'Бренд удалён',
-        onDone: () => navigate(`${ADMIN_PATH}/services`),
+        onDone: () => navigate(`${ADMIN_PATH}/services${mode === "manual" ? "?mode=manual" : ""}`),
     });
 
     const dirty = useMemo(() => {
@@ -172,7 +172,8 @@ export default function BrandForm({brand}) {
                 <Button variant="ghost" disabled={!dirty} onClick={() => setDraft(toDraft(brand))}>
                     Отменить правки
                 </Button>
-                <Button variant="danger" loading={remove.loading} onClick={onRemove}>Удалить бренд</Button>
+                <Button variant="danger" disabled={shared} loading={remove.loading} onClick={onRemove}>Удалить бренд</Button>
+                {shared ? <Note>Этот бренд используется в обеих витринах. Оформление общее, предложения редактируются раздельно.</Note> : null}
             </ButtonRow>
         </div>
     );

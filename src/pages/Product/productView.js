@@ -15,7 +15,16 @@ export const hasValue = (value) => {
 export const parseReleaseDate = (value) => {
     if (!hasValue(value)) return null;
 
-    const numeric = typeof value === 'number' || /^\d+(?:\.\d+)?$/.test(String(value).trim());
+    const text = String(value).trim();
+    // В импортах встречается дата, записанная в российском формате.
+    const localized = text.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (localized) {
+        const [, day, month, year] = localized.map(Number);
+        const date = new Date(Date.UTC(year, month - 1, day));
+        return year >= 1980 && year < 2100 && date.getUTCDate() === day
+            && date.getUTCMonth() === month - 1 ? date : null;
+    }
+    const numeric = typeof value === 'number' || /^\d+(?:\.\d+)?$/.test(text);
     const serial = Number(value);
     let date = numeric
         ? new Date(serial >= 100000000000 ? serial : serial >= 1000000000 ? serial * 1000 : EXCEL_EPOCH + serial * DAY_MS)
@@ -26,17 +35,31 @@ export const parseReleaseDate = (value) => {
     return Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1980 || date.getUTCFullYear() >= 2100 ? null : date;
 };
 
-export const releaseInfo = (product) => {
-    const date = parseReleaseDate(product?.releaseDate);
-    if (!date) return {date: null, isPreOrder: false, label: null};
+const RELEASE_FORMAT = new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC'
+});
 
-    const isPreOrder = date.getTime() > Date.now();
+export const isPreorderCatalog = (...values) => values.some((value) =>
+    /предзаказ|pre[-_ ]?orders?/i.test(String(value || '')));
+
+export const releaseInfo = (product, preorderCatalog = false) => {
+    const date = parseReleaseDate(product?.releaseDate);
+    if (!date) {
+        const isPreOrder = preorderCatalog || isPreorderCatalog(product?.typeLabel);
+        return {date: null, isPreOrder, label: isPreOrder ? 'Дата уточняется' : null};
+    }
 
     return {
         date,
-        isPreOrder,
-        label: isPreOrder ? date.toLocaleDateString('ru-RU') : 'Уже в продаже'
+        isPreOrder: date.getTime() > Date.now(),
+        label: RELEASE_FORMAT.format(date)
     };
+};
+
+export const preorderOfProduct = (product, catalogs, blocks) => {
+    const catalog = (catalogs || []).find((item) => item.id === product?.catalogId);
+    return Boolean(catalog && isPreorderCatalog(catalog.path,
+        (blocks || []).find((item) => String(item.path || '').replace(/^\/+/, '') === catalog.path)?.name));
 };
 
 export const promotionEnd = (product) => {
@@ -114,8 +137,8 @@ export const buildChips = (product) => {
     return chips;
 };
 
-export const buildSpecs = (product) => {
-    const release = releaseInfo(product);
+export const buildSpecs = (product, preorderCatalog = false) => {
+    const release = releaseInfo(product, preorderCatalog);
 
     return [
         {label: 'Регион активации', value: product.regionActivate},

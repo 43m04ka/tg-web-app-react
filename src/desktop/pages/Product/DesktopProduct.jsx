@@ -8,6 +8,7 @@ import {
     hasValue,
     isPurchasable,
     productLink,
+    preorderOfProduct,
     promotionEnd,
     shareText
 } from '../../../pages/Product/productView';
@@ -54,6 +55,7 @@ export default function DesktopProduct() {
     const navigate = useNavigate();
     const {isTg} = usePlatform();
 
+    const structureBlocks = useStructureStore((store) => store.structureBlocks);
     const pages = useStructureStore((store) => store.pages);
     const startPages = useStructureStore((store) => store.startPages);
     const setPageId = useSessionStore((store) => store.setPageId);
@@ -182,7 +184,7 @@ export default function DesktopProduct() {
 
     const discount = discountPercent(product.price, product.oldPrice);
     const criteria = gameCriteria(product);
-    const specs = fullGameSpecs(product);
+    const specs = fullGameSpecs(product, preorderOfProduct(product, catalogs, structureBlocks));
     const related = mergeOffers(relatedPurchases(product, originOf), originOf);
     const lines = descriptionLines(product.description);
     const origin = originOf(product);

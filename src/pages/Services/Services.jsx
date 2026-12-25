@@ -25,7 +25,7 @@ import {useVkMessages} from '../../shared/hooks/useVkMessages';
 import {VK_CHAT_NEEDS_MESSAGES, paysInVkChat} from '../../shared/lib/paymentLink';
 import {useAccountEmail} from '../../shared/hooks/useAccountEmail';
 
-const FORM_KEY = 'services:form';
+
 
 
 
@@ -36,6 +36,7 @@ export default function Services() {
 
     const navigate = useNavigate();
     const location = useLocation();
+    const formKey = `services:form:${location.pathname}`;
     const {contentSafeAreaInset, safeAreaInset} = useAppInsets();
 
     const userId = useSessionStore(selectUserId);
@@ -48,7 +49,7 @@ export default function Services() {
     const target = useMemo(() => ({...location.state, ...serviceSelection(location.search)}), [location.state, location.search]);
     const isSingle = Boolean(target.single);
 
-    const saved = useMemo(() => (isSingle || target.brandId != null ? target : recallView(FORM_KEY) || {}), [isSingle, target]);
+    const saved = useMemo(() => (isSingle || target.brandId != null ? target : recallView(formKey) || {}), [isSingle, target, formKey]);
 
     const [brandId, setBrandId] = useState(saved.brandId ?? null);
     useEffect(() => {
@@ -86,7 +87,7 @@ export default function Services() {
     useEffect(() => {
         if (isSingle) return;
 
-        rememberView(FORM_KEY, {
+        rememberView(formKey, {
             brandId: brand?.id ?? null,
             kind: view.kind,
             regionName: view.regionName,
@@ -94,7 +95,7 @@ export default function Services() {
             offerId: offer?.id ?? null,
             email
         });
-    }, [isSingle, brand, view.kind, view.regionName, view.groupKey, offer, email]);
+    }, [isSingle, brand, view.kind, view.regionName, view.groupKey, offer, email, formKey]);
 
     const back = useCallback(() => {
         hapticImpact('light');

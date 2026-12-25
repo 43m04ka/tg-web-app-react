@@ -1,6 +1,6 @@
 .screen { width: 100%; max-width: 1160px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px 110px; color: var(--text, #f2f2f5); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; }
 :global(html[data-view='desktop']) .screen { overflow: visible; overscroll-behavior: auto; }
-:global(html[data-view='mobile']) .screen { height: 100%; min-height: 0; }
+:global(html[data-view='mobile']) .screen { height: 100%; min-height: 0; padding-top: calc(var(--content-safe-top, env(safe-area-inset-top, 0px)) + 14px); }
 :global(html[data-view='desktop']) .pageHeading .score { padding: 7px 12px; border-radius: 999px; background: var(--surface-1); gap: 7px; strong { font-size: 17px; letter-spacing: 0; } .scoreStars { font-size: 17px; letter-spacing: 0; } }
 :global(html[data-view='desktop']) .button, :global(html[data-view='desktop']) .more { background: var(--control-gradient); color: var(--text); border: 1px solid var(--border-strong); }
 .score .scoreCount { display: inline; }

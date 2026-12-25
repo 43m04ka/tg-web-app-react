@@ -20,6 +20,7 @@ import {mergeOffers} from '../../model/storefrontModel';
 import {useNearBottom} from '../../../shared/hooks/useNearBottom';
 import SelectMenu from '../../ui/SelectMenu';
 import {useScrollArea, useScrollMemory} from '../../shell/ScrollAreaContext';
+import {isPreorderCatalog} from '../../../pages/Product/productView';
 import OfferCard from '../Storefront/OfferCard';
 import OfferSplit from '../Storefront/OfferSplit';
 import {useOfferPicker} from '../../shell/useOfferPicker';
@@ -221,6 +222,7 @@ export default function DesktopCatalog() {
                                     index={index}
                                     showOrigin={false}
                                     showRelease
+                                    preorderCatalog={isPreorderCatalog(path, title)}
                                     onOpen={openOffer}
                                 />
                             ))}

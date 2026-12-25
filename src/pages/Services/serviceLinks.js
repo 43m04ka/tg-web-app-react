@@ -14,11 +14,11 @@ export const serviceSelection = (search) => {
     };
 };
 
-export const serviceRoute = (view) => {
+export const serviceRoute = (view, pathname = '/services') => {
     const params = new URLSearchParams({brand: view.brand.id});
     const values = {kind: view.kind, region: view.regionName, group: view.groupKey, offer: view.offer?.id};
     Object.entries(values).forEach(([key, value]) => {
         if (value !== null && value !== undefined) params.set(key, value);
     });
-    return `/services?${params}`;
+    return `${pathname}?${params}`;
 };

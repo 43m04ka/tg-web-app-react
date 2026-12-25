@@ -21,7 +21,7 @@ export default function TextPage({section}) {
                 paddingBottom: `calc(${safeAreaInset.bottom}px + 28 * var(--u))`
             }}
         >
-            <PageHeader title={SECTION_TITLES[section] || 'Информация'} fallback="/"/>
+            <PageHeader title={SECTION_TITLES[section]} fallback="/"/>
             <TextPageArticle key={slug} slug={slug} section={section} onMissing={openHome}/>
         </div>
     );

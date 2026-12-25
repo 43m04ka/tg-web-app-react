@@ -1,3 +1,4 @@
+import {isManagerServicesPage} from '../../pages/Services/serviceModes';
 import {STANDALONE_PAGES, standaloneRoute, pageRoute} from '../../shared/lib/pageRoutes';
 import {fallbackBotType} from '../../shared/lib/platform';
 import {regionIcon, regionLabel, regionTitle} from '../../shared/lib/region';
@@ -58,16 +59,16 @@ export const storefrontList = (startPages, pages, botType) =>
         .filter((item) => item.id !== null && !standaloneRoute(item.type));
 
 const sectionFromPages = (pages, type) => {
-    const page = (pages || []).find((candidate) => candidate.type === type && candidate.id != null);
+    const page = (pages || []).find((candidate) => candidate.type === type && candidate.id != null && !isManagerServicesPage(candidate));
     return page ? decorate({structurePageId: page.id}, pages) : null;
 };
 
 export const sectionList = (startPages, pages, botType) => {
     const decorated = entriesOf(startPages, botType).map((entry) => decorate(entry, pages));
 
-    return SECTION_ORDER
+    const sections = SECTION_ORDER
         .map((type) => {
-            const item = decorated.find((candidate) => candidate.type === type)
+            const item = decorated.find((candidate) => candidate.type === type && !isManagerServicesPage(candidate))
                 || sectionFromPages(pages, type);
 
             if (!item) return null;
@@ -82,6 +83,10 @@ export const sectionList = (startPages, pages, botType) => {
             };
         })
         .filter(Boolean);
+    const manager = decorated.find(isManagerServicesPage);
+    if (manager) sections.push({key: 'services-manager', pageId: manager.id, route: pageRoute(manager),
+        label: 'Сервисы — менеджер', note: manager.label, icon: manager.icon});
+    return sections;
 };
 
 export const originIndex = (startPages, pages, botType) => new Map(
@@ -95,4 +100,4 @@ export const defaultStorefrontId = (startPages, pages, botType) =>
     storefrontList(startPages, pages, botType)[0]?.id ?? null;
 
 export const pageIdOfType = (pages, type) =>
-    (pages || []).find((page) => page.type === type)?.id ?? null;
+    (pages || []).find((page) => page.type === type && !isManagerServicesPage(page))?.id ?? null;

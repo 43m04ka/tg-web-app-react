@@ -35,7 +35,7 @@ import VpnGate, {usePaymentNetwork} from '../../../shared/ui/VpnGate/VpnGate';
 import style from './DesktopServices.module.scss';
 import {useAccountEmail} from '../../../shared/hooks/useAccountEmail';
 
-const FORM_KEY = 'services:form';
+
 
 
 
@@ -88,6 +88,7 @@ function Faq({items}) {
 export default function DesktopServices() {
     const navigate = useNavigate();
     const location = useLocation();
+    const formKey = `services:form:${location.pathname}`;
 
     const userId = useSessionStore(selectUserId);
     const user = useSessionStore((state) => state.user);
@@ -99,7 +100,7 @@ export default function DesktopServices() {
     const target = useMemo(() => ({...location.state, ...serviceSelection(location.search)}), [location.state, location.search]);
     const isSingle = Boolean(target.single);
 
-    const saved = useMemo(() => (isSingle || target.brandId != null ? target : recallView(FORM_KEY) || {}), [isSingle, target]);
+    const saved = useMemo(() => (isSingle || target.brandId != null ? target : recallView(formKey) || {}), [isSingle, target, formKey]);
 
     const [brandId, setBrandId] = useState(saved.brandId ?? null);
     useEffect(() => {
@@ -137,7 +138,7 @@ export default function DesktopServices() {
     useEffect(() => {
         if (isSingle) return;
 
-        rememberView(FORM_KEY, {
+        rememberView(formKey, {
             brandId: brand?.id ?? null,
             kind: view.kind,
             regionName: view.regionName,
@@ -145,7 +146,7 @@ export default function DesktopServices() {
             offerId: offer?.id ?? null,
             email
         });
-    }, [isSingle, brand, view.kind, view.regionName, view.groupKey, offer, email]);
+    }, [isSingle, brand, view.kind, view.regionName, view.groupKey, offer, email, formKey]);
 
     const back = useCallback(() => {
         if (isSingle) navigate(-1);
@@ -265,7 +266,7 @@ export default function DesktopServices() {
         <div className={style.screen} style={themeVars(theme)}>
             <header className={style.head}>
                 <h1 className={style.title}>{pageTitle}</h1>
-                <CatalogShare href={serviceRoute(view)} label="Поделиться страницей" desktop showInTelegram/>
+                <CatalogShare href={serviceRoute(view, location.pathname)} label="Поделиться страницей" desktop showInTelegram/>
             </header>
 
             {isSingle ? null : (

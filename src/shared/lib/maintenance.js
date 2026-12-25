@@ -4,7 +4,7 @@ export const MAINTENANCE_SECTIONS = [
     {id: 'xbox', title: 'Xbox', hint: 'Все товары, баннеры и заказы Xbox', paths: []},
     {id: 'main', title: 'Главная и каталоги', hint: 'Витрины PS и Xbox, списки каталогов, карточки товаров', paths: ['/main', '/catalog', '/card']},
     {id: 'steam', title: 'Пополнение Steam', hint: 'Отдельная витрина Steam и её заказы', paths: ['/steam']},
-    {id: 'services', title: 'Сервисы', hint: 'Витрина услуг', paths: ['/services']},
+    {id: 'services', title: 'Сервисы', hint: 'Витрина услуг', paths: ['/services', '/services-manager']},
     {id: 'subscription', title: 'Подписки', hint: 'Выбор тарифа Game Pass, PS Plus, EA Play', paths: ['/subscription']},
     {id: 'search', title: 'Поиск', hint: 'Поиск по товарам', paths: ['/search']},
     {id: 'basket', title: 'Корзина и оформление', hint: 'Закрывает покупку, не закрывая просмотр', paths: ['/basket', '/checkout']},

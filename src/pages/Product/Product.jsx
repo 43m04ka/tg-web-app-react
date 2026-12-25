@@ -38,6 +38,7 @@ import {
     eyebrow,
     isPurchasable,
     promotionLabel,
+    preorderOfProduct,
     subscriptionOffer
 } from './productView';
 import style from './Product.module.scss';
@@ -59,6 +60,7 @@ export default function Product() {
     const pageId = useSessionStore((state) => state.pageId);
     const setPageId = useSessionStore((state) => state.setPageId);
     const catalogs = useStructureStore((state) => state.catalogs);
+    const structureBlocks = useStructureStore((state) => state.structureBlocks);
     const pages = useStructureStore((state) => state.pages);
     const mainPageProducts = useStructureStore((state) => state.mainPageProducts);
     const [turkeyCodes, setTurkeyCodes, turkeyMethods] = useTurkeyCodesMode();
@@ -311,7 +313,7 @@ export default function Product() {
     const discount = discountPercent(product.price, product.oldPrice);
     const promoUntil = discount > 0 ? promotionLabel(product) : null;
     const chips = buildChips(product);
-    const specs = buildSpecs(product);
+    const specs = buildSpecs(product, preorderOfProduct(product, catalogs, structureBlocks));
     const link = productLink(product, isTg);
 
     const productPage = (pages || []).find((item) => item.id === pageId) || null;

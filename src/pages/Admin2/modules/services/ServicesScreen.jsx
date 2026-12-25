@@ -25,6 +25,7 @@ import StockPanel from './StockPanel';
 import SupplierPanel from './SupplierPanel';
 import BrandPreview from './BrandPreview';
 import style from './ServicesScreen.module.scss';
+import {brandsForMode, SERVICE_MODES} from '../../../Services/serviceModes';
 
 const TABS = [
     {id: 'brand', title: 'Оформление'},
@@ -76,10 +77,16 @@ export default function ServicesScreen() {
     const navigate = useNavigate();
     const {brandId} = useParams();
     const [params, setParams] = useSearchParams();
-    const tab = params.get('tab') || 'brand';
+    const mode = params.get('mode') === SERVICE_MODES.MANUAL ? SERVICE_MODES.MANUAL : SERVICE_MODES.AUTO;
+    const tabs = TABS.filter((item) => mode === SERVICE_MODES.MANUAL
+        ? !['supplier', 'stock'].includes(item.id) : item.id !== 'links');
+    const requestedTab = params.get('tab') || 'brand';
+    const tab = tabs.some((item) => item.id === requestedTab) ? requestedTab : 'brand';
+    const search = mode === SERVICE_MODES.MANUAL ? '?mode=manual' : '';
 
     const tree = useResource(keys.serviceTree, fetchTree);
-    const loaded = useMemo(() => tree.data?.result || [], [tree.data]);
+    const allBrands = useMemo(() => tree.data?.result || [], [tree.data]);
+    const loaded = useMemo(() => brandsForMode(allBrands, mode, {includeEmpty: true}), [allBrands, mode]);
 
     const [brands, setBrands] = useState(loaded);
     const [dragging, setDragging] = useState(null);
@@ -99,11 +106,12 @@ export default function ServicesScreen() {
         done: 'Бренд создан',
         onDone: (result) => {
             const id = result?.result?.id;
-            if (id) navigate(`${ADMIN_PATH}/services/${id}`);
+            if (id) navigate(`${ADMIN_PATH}/services/${id}${search}`);
         },
     });
 
-    const openBrand = useCallback((id) => navigate(`${ADMIN_PATH}/services/${id}`), [navigate]);
+    const openBrand = useCallback((id) => navigate(`${ADMIN_PATH}/services/${id}${search}`), [navigate, search]);
+    const switchMode = (next) => navigate(`${ADMIN_PATH}/services${next === SERVICE_MODES.MANUAL ? "?mode=manual" : ""}`);
 
     const setTab = useCallback((next) => {
         setParams((current) => {
@@ -118,25 +126,27 @@ export default function ServicesScreen() {
         add.run({
             name: 'Новый бренд',
             glyph: '🎁',
-            serialNumber: brands.length,
+            serialNumber: Math.max(-1, ...allBrands.map((brand) => Number(brand.serialNumber) || 0)) + 1,
+            storefrontMode: mode,
             isHidden: true,
             catalogLinks: [],
         });
-    }, [add, brands.length]);
+    }, [add, allBrands, mode]);
 
     const saveOrder = useCallback(async () => {
         setDragging(null);
 
-        if (brands.every((brand, index) => brand.serialNumber === index)) return;
+        const slots = loaded.map((brand) => brand.serialNumber ?? 0);
+        if (brands.every((brand, index) => brand.serialNumber === slots[index])) return;
 
         setSaving(true);
 
         try {
             for (let index = 0; index < brands.length; index += 1) {
                 const brand = brands[index];
-                if (brand.serialNumber === index) continue;
+                if (brand.serialNumber === slots[index]) continue;
 
-                await updateBrand({brandId: brand.id, updateData: {serialNumber: index}});
+                await updateBrand({brandId: brand.id, updateData: {serialNumber: slots[index]}});
             }
 
             invalidate(keys.services);
@@ -151,6 +161,10 @@ export default function ServicesScreen() {
     return (
         <Workspace>
             <section className={style.list}>
+                <div className={style.modeSwitch} role="group" aria-label="Витрина сервисов">
+                    <button type="button" aria-pressed={mode === SERVICE_MODES.AUTO} onClick={() => switchMode(SERVICE_MODES.AUTO)}>Автоматическая выдача</button>
+                    <button type="button" aria-pressed={mode === SERVICE_MODES.MANUAL} onClick={() => switchMode(SERVICE_MODES.MANUAL)}>Менеджером</button>
+                </div>
                 <header className={style.listHead}>
                     <span className={style.listTitle}>Бренды</span>
                     <Button size="s" variant="secondary" loading={add.loading || saving} onClick={onCreate}>
@@ -224,7 +238,7 @@ export default function ServicesScreen() {
                 <Panel scroll wide>
                     <EmptyState
                         title="Выберите бренд"
-                        text="Слева — бренды витрины «Сервисы». Порядок на витрине меняется перетаскиванием."
+                        text={mode === SERVICE_MODES.MANUAL ? "Слева — бренды витрины «Сервисы — менеджер»." : "Слева — бренды с автоматической выдачей."}
                     />
                 </Panel>
             ) : (
@@ -235,12 +249,12 @@ export default function ServicesScreen() {
                         subtitle={summaryOf(current)}
                     >
                         <div className={style.tabs}>
-                            <Tabs items={TABS} value={tab} onChange={setTab}/>
+                            <Tabs items={tabs} value={tab} onChange={setTab}/>
                         </div>
 
                         <div className={style.content}>
-                            {tab === 'brand' ? <BrandForm brand={current}/> : null}
-                            {tab === 'offers' ? <OffersMatrix brand={current}/> : null}
+                            {tab === 'brand' ? <BrandForm brand={current} mode={mode} shared={(allBrands.find((brand) => brand.id === current.id)?.offers || []).length > current.offers.length}/> : null}
+                            {tab === 'offers' ? <OffersMatrix key={mode} brand={current} mode={mode}/> : null}
                             {tab === 'supplier' ? <SupplierPanel brand={current}/> : null}
                             {tab === 'links' ? <CatalogLinks brand={current}/> : null}
                             {tab === 'stock' ? <StockPanel brand={current}/> : null}

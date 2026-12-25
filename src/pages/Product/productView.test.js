@@ -1,4 +1,4 @@
-import {buildChips, localizeFeature, promotionEnd, promotionLabel, parseReleaseDate} from './productView';
+import {buildChips, localizeFeature, promotionEnd, promotionLabel, parseReleaseDate, releaseInfo, buildSpecs, preorderOfProduct} from './productView';
 
 test('дата выхода различает Excel, миллисекунды и служебные даты', () => {
     expect(parseReleaseDate('1970-01-01T00:00:44.728Z').toISOString()).toBe('2022-06-16T00:00:00.000Z');
@@ -24,4 +24,13 @@ test('возможности Xbox переводятся с сохранение
     expect(localizeFeature('Xbox One X Enhanced')).toBe('Улучшено для Xbox One X');
     expect(localizeFeature('4K Ultra HD')).toBe('4K Ultra HD');
     expect(buildChips({bubbles: ['7.59 GB', 'Xbox One X Enhanced']})).toEqual(['7.59 ГБ', 'Улучшено для Xbox One X']);
+});
+
+test('дата релиза не скрывается после выхода, русская дата читается без сдвига', () => {
+    expect(parseReleaseDate('26.05.2027').toISOString()).toBe('2027-05-26T00:00:00.000Z');
+    expect(parseReleaseDate('31.02.2027')).toBeNull();
+    expect(buildSpecs({releaseDate: '2022-06-16'})).toContainEqual({label: 'Дата выхода', value: '16.06.2022'});
+    expect(releaseInfo({}, true)).toEqual({date: null, isPreOrder: true, label: 'Дата уточняется'});
+    expect(preorderOfProduct({catalogId: 7}, [{id: 7, path: 'pre_orders'}], [])).toBe(true);
+    expect(releaseInfo({})).toEqual({date: null, isPreOrder: false, label: null});
 });

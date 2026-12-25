@@ -192,8 +192,8 @@ export function OrderAccepted({order, snapshot, onClose}) {
             icon="✓"
             title="Заказ принят"
             text={['split', 'dolyami'].includes(order?.paymentMethod) || /Сплит|Долями/i.test(snapshot?.paymentTitle || '')
-                ? 'Ваш заказ принят. Менеджер свяжется с Вами по указанным контактам и пришлёт ссылку для оплаты частями.'
-                : 'Ваш заказ принят. Менеджер свяжется с Вами по указанным контактам и пришлёт ссылку для оплаты.'}
+                ? 'Менеджер свяжется с вами по указанным контактам и пришлёт ссылку для оплаты частями.'
+                : 'Менеджер свяжется с вами по указанным контактам и пришлёт ссылку для оплаты.'}
         >
             <div className={style.orderSummary}><div className={style.stateRows}>
                 <div className={style.stateRow}>

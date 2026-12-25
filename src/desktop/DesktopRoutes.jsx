@@ -61,12 +61,12 @@ function EnsurePage({children}) {
     return fallbackId === null ? <Navigate to="/" replace/> : null;
 }
 
-function EnsureStandalone({type, children}) {
+function EnsureStandalone({type, targetPageId, children}) {
     const pages = useStructureStore((store) => store.pages);
     const setPageId = useSessionStore((store) => store.setPageId);
     const pageId = useSessionStore((store) => store.pageId);
 
-    const targetId = useMemo(() => pageIdOfType(pages, type), [pages, type]);
+    const targetId = useMemo(() => targetPageId ?? pageIdOfType(pages, type), [pages, type, targetPageId]);
 
     useEffect(() => {
         if (targetId !== null && pageId !== targetId) setPageId(targetId);
@@ -95,7 +95,7 @@ export default function DesktopRoutes({sections}) {
             {(pages || []).filter(p => !['/', '/main', '/steam', '/services'].includes(pageRoute(p))).map(p => (
                 <Route key={`page-${p.id}`} path={pageRoute(p)} element={p.type === 'steam'
                     ? <EnsureStandalone type="steam"><DesktopSteam/></EnsureStandalone>
-                    : p.type === 'services' ? <EnsureStandalone type="services"><DesktopServices/></EnsureStandalone>
+                    : p.type === 'services' ? <EnsureStandalone type="services" targetPageId={p.id}><DesktopServices/></EnsureStandalone>
                         : <Storefront/>}/>
             ))}
             <Route path="/" element={<Storefront/>}/>

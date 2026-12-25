@@ -65,6 +65,7 @@ export const menuGroups = ({storefronts, sections, catalogs, blocks, pageLinks})
     const gamePass = xbox ? subscriptionsOf(catalogs, xbox).find((link) => link.suffix === 'gamepass') : null;
     const steam = sectionOf('steam');
     const services = sectionOf('services');
+    const manager = sectionOf('services-manager');
 
     const shop = [
         psShops.length ? {
@@ -100,7 +101,8 @@ export const menuGroups = ({storefronts, sections, catalogs, blocks, pageLinks})
         } : null,
         gamePass ? {...gamePass, key: 'game-pass', icon: 'ticket', label: 'Подписка Game Pass', note: 'Game Pass Ultimate для Xbox'} : null,
         steam ? {key: 'steam', icon: 'wallet', label: 'Пополнение Steam', note: 'Пополнение баланса Steam', action: 'section', section: steam} : null,
-        services ? {key: 'services', icon: 'card', label: 'Оплата сервисов', note: 'Оплата зарубежных сервисов и подписок', action: 'section', section: services} : null
+        services ? {key: 'services', icon: 'card', label: 'Оплата сервисов', note: 'Оплата зарубежных сервисов и подписок', action: 'section', section: services} : null,
+        manager ? {key: 'services-manager', icon: 'card', label: 'Сервисы — менеджер', action: 'section', section: manager} : null
     ].filter(Boolean);
 
     const buyers = [
@@ -141,4 +143,10 @@ export const menuTarget = (item) => {
     if (item.action === 'section') return item.section.route;
 
     return item.to;
+};
+
+// The two footer columns stay aligned; the long marketplace link goes last.
+export const footerItems = (items) => {
+    const visible = (items || []).filter((item) => !item.extra);
+    return [...visible.filter((item) => item.key !== 'activate'), ...visible.filter((item) => item.key === 'activate')];
 };

@@ -1,3 +1,5 @@
+import {useLocation} from 'react-router-dom';
+import {brandsForMode, servicePageMode} from './serviceModes';
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {fetchCodeCatalog} from '../../shared/api/codes';
 import {useStructureStore} from '../../store/useStructureStore';
@@ -7,6 +9,8 @@ import {filterServiceCatalog} from '../../shared/lib/storefrontMaintenance';
 let cached = null;
 
 export function useCodeCatalog() {
+    const {pathname} = useLocation();
+    const pages = useStructureStore((s) => s.pages);
     const catalogs = useStructureStore((s) => s.catalogs);
     const {botType} = usePlatform();
     const [brands, setBrands] = useState(cached);
@@ -41,6 +45,9 @@ export function useCodeCatalog() {
         setToken((value) => value + 1);
     }, []);
 
-    const visibleBrands = useMemo(() => filterServiceCatalog(brands, catalogs), [brands, catalogs]);
+    const visibleBrands = useMemo(
+        () => brandsForMode(filterServiceCatalog(brands, catalogs), servicePageMode(pathname, pages)),
+        [brands, catalogs, pathname, pages]
+    );
     return {brands: visibleBrands, error, retry};
 }

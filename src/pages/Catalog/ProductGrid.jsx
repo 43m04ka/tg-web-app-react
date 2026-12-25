@@ -24,12 +24,12 @@ export function ProductGridSkeleton({count = 4}) {
 const STAGGER_LIMIT = 8;
 const STAGGER_STEP_MS = 32;
 
-function GridCard({product, index, animate, regionOf, showRelease, onOpen}) {
+function GridCard({product, index, animate, regionOf, showRelease, preorderCatalog, onOpen}) {
     const percent = discountPercent(product.price, product.oldPrice);
     const platforms = platformList(product.platform);
     const region = regionOf?.(product);
     const term = subscriptionTerm(product);
-    const release = showRelease ? releaseInfo(product) : null;
+    const release = showRelease ? releaseInfo(product, preorderCatalog) : null;
     const preOrder = release?.isPreOrder ? release.label : null;
     const isAnimated = animate && index < STAGGER_LIMIT;
 
@@ -45,7 +45,7 @@ function GridCard({product, index, animate, regionOf, showRelease, onOpen}) {
             >
                 {region || percent > 0 || preOrder ? (
                     <span className={style.topRow}>
-                        {preOrder ? <span className={style.release}>Выход {preOrder}</span> : null}
+                        {preOrder ? <span className={style.release}>{release.date ? `Выход ${preOrder}` : preOrder}</span> : null}
 
                         {region ? (
                             <span
@@ -91,7 +91,7 @@ function GridCard({product, index, animate, regionOf, showRelease, onOpen}) {
     );
 }
 
-export default function ProductGrid({items, animate = true, regionOf, showRelease = false, onOpen}) {
+export default function ProductGrid({items, animate = true, regionOf, showRelease = false, preorderCatalog = false, onOpen}) {
     return (
         <div className={style.grid}>
             {items.map((product, index) => (
@@ -102,6 +102,7 @@ export default function ProductGrid({items, animate = true, regionOf, showReleas
                     animate={animate}
                     regionOf={regionOf}
                     showRelease={showRelease}
+                    preorderCatalog={preorderCatalog}
                     onOpen={onOpen}
                 />
             ))}

@@ -17,11 +17,11 @@ export const gameCriteria = (product) => {
     ];
 };
 
-export const fullGameSpecs = (product) => {
+export const fullGameSpecs = (product, preorderCatalog = false) => {
     const criteria = gameCriteria(product);
-    const rows = [...buildSpecs(product), ...criteria.filter((item) => item.label !== 'Наличие русского языка' && item.value)];
+    const rows = [...buildSpecs(product, preorderCatalog), ...criteria.filter((item) => item.label !== 'Наличие русского языка' && item.value)];
     const release = parseReleaseDate(product.releaseDate);
-    if (release) rows.find((item) => item.label === 'Дата выхода').value = release.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'});
+    if (release) rows.find((item) => item.label === 'Дата выхода').value = release.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
     const average = Number(product.starRating?.averageRating);
     const count = Number(product.starRating?.totalRatingsCount);
     const rating = average > 0 && count > 0 ? `${average.toLocaleString('ru-RU')} ★ · ${count.toLocaleString('ru-RU')} оценок` : null;

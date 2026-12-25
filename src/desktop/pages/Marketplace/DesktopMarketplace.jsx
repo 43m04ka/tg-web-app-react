@@ -122,7 +122,7 @@ export default function DesktopMarketplace() {
                         {flow.isSending ? 'Отправляем…' : 'Отправить заявку'}
                     </button>
 
-                    <LegalNote className={steam.legal} action="Отправить заявку"/>
+                    <LegalNote className={steam.legal} action="Отправить заявку" internal/>
                 </aside>
             </div>
         </div>

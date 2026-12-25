@@ -1,5 +1,6 @@
 import {lazy} from 'react';
 import {fetchTree} from './api';
+import {brandsForMode, SERVICE_MODES} from '../../../Services/serviceModes';
 
 const screen = lazy(() => import('./ServicesScreen'));
 
@@ -18,7 +19,9 @@ export default {
         const answer = await fetchTree();
         const needle = query.toLowerCase();
 
-        return (answer?.result || [])
+        const brands = answer?.result || [];
+        const automatic = new Set(brandsForMode(brands, SERVICE_MODES.AUTO, {includeEmpty: true}).map((brand) => brand.id));
+        return brands
             .filter((brand) => String(brand.name || '').toLowerCase().includes(needle))
             .slice(0, 5)
             .map((brand) => ({
@@ -26,7 +29,7 @@ export default {
                 title: brand.name,
                 hint: `${(brand.offers || []).length} предложений`,
                 icon: 'services',
-                path: `/services/${brand.id}`,
+                path: `/services/${brand.id}${automatic.has(brand.id) ? "" : "?mode=manual"}`,
             }));
     },
 };

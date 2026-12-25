@@ -394,3 +394,26 @@
 }
 
 @media (max-width: 767px) { .matrix, .supplierRegion { overflow-x: auto; } .matrixHead, .matrixRow { min-width: 880px; } .supplierRow { min-width: 650px; } .linkRow, .stockHead, .code { grid-template-columns: minmax(0, 1fr); } .supplierRegionHead { flex-wrap: wrap; } .supplierFill { margin-left: 0; } }
+
+.modeSwitch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+    padding: 8px;
+    border-bottom: 1px solid var(--a2-border);
+}
+.modeSwitch button {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 9px 5px;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.3;
+    cursor: pointer;
+}
+.modeSwitch button[aria-pressed='true'] {
+    background: var(--a2-surface-2, #253549);
+    border-color: var(--a2-accent, #619afc);
+}

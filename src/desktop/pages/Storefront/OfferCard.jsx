@@ -14,6 +14,7 @@ export default function OfferCard({
     onOpen,
     showOrigin = true,
     showRelease = false,
+    preorderCatalog = false,
     index = 0
 }) {
     const {product, price, oldPrice, origins} = offer;
@@ -25,7 +26,7 @@ export default function OfferCard({
     const term = subscriptionTerm(product);
     const origin = origins[0] || null;
     const alsoIn = origins.length - 1;
-    const release = showRelease ? releaseInfo(product) : null;
+    const release = showRelease ? releaseInfo(product, preorderCatalog) : null;
     const preOrder = release?.isPreOrder ? release.label : null;
     const kind = String(product.typeLabel || '').trim();
 
@@ -34,7 +35,7 @@ export default function OfferCard({
             <Cover src={product.image} className={style.cover}>
                 {preOrder ? (
                     <span className={showOrigin && origin ? `${style.release} ${style.releaseLow}` : style.release}>
-                        {preOrder}
+                        {release.date ? `Выход ${preOrder}` : preOrder}
                     </span>
                 ) : null}
 

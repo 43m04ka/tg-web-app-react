@@ -16,11 +16,13 @@ export default function PageHeader({title, note, fallback = '/more'}) {
 
     const hasNativeBack = useBackButton(back);
 
+    if (hasNativeBack && !title && !note) return null;
+
     return (
         <div className={style.header}>
             {hasNativeBack ? null : <BackPill className={style.back} onClick={back}/>}
 
-            <h1 className={style.title}>{title}</h1>
+            {title ? <h1 className={style.title}>{title}</h1> : null}
 
             {note ? <span className={style.note}>{note}</span> : null}
         </div>

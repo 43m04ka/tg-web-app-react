@@ -27,7 +27,7 @@ export default function OfferCard({
     const origin = origins[0] || null;
     const alsoIn = origins.length - 1;
     const release = showRelease ? releaseInfo(product, preorderCatalog) : null;
-    const preOrder = release?.isPreOrder ? release.label : null;
+    const preOrder = release?.date && (release.isPreOrder || preorderCatalog) ? release.label : null;
     const kind = String(product.typeLabel || '').trim();
 
     return (

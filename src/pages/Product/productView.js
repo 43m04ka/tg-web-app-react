@@ -46,7 +46,7 @@ export const releaseInfo = (product, preorderCatalog = false) => {
     const date = parseReleaseDate(product?.releaseDate);
     if (!date) {
         const isPreOrder = preorderCatalog || isPreorderCatalog(product?.typeLabel);
-        return {date: null, isPreOrder, label: isPreOrder ? 'Дата уточняется' : null};
+        return {date: null, isPreOrder, label: null};
     }
 
     return {

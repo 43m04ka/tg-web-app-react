@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 import {
     Badge,
     Button,
@@ -19,7 +19,7 @@ import {askConfirm, toast, toastFail} from '../../platform/notify';
 import {invalidate} from '../../platform/cache';
 import {keys} from '../../platform/resources';
 import {useResource} from '../../platform/useResource';
-import {createPopular, deletePopular, fetchPopular, searchProducts, updatePopular} from './api';
+import {createPopular, deletePopular, fetchPopular, updatePopular} from './api';
 import {
     POPULAR_PLATFORMS,
     alreadyAdded,
@@ -29,36 +29,23 @@ import {
     popularTitle
 } from './popularModel';
 import style from './StorefrontScreen.module.scss';
+import usePopularSearch, {CONSOLE_FILTERS} from './usePopularSearch';
 
-const SEARCH_DELAY = 350;
+const SEARCH_HINT = 'Название, ID товара или ID магазина (от двух знаков)';
 
 export default function PopularScreen() {
     usePageHeader('Популярные позиции');
 
     const [platform, setPlatform] = useState('tg');
     const [query, setQuery] = useState('');
-    const [found, setFound] = useState([]);
+    const [consoleType, setConsoleType] = useState('');
+    const {found, loading: searchLoading, error: searchError} = usePopularSearch(query, consoleType);
     const [busy, setBusy] = useState(false);
 
     const popular = useResource(keys.popular, fetchPopular);
 
     const all = useMemo(() => popular.data?.result || [], [popular.data]);
     const rows = useMemo(() => byPlatform(all, platform), [all, platform]);
-
-    useEffect(() => {
-        if (query.trim().length < 2) {
-            setFound([]);
-            return undefined;
-        }
-
-        const timerId = setTimeout(() => {
-            searchProducts(query.trim())
-                .then((payload) => setFound(payload?.items || payload?.result || []))
-                .catch(() => setFound([]));
-        }, SEARCH_DELAY);
-
-        return () => clearTimeout(timerId);
-    }, [query]);
 
     const add = useCallback(async (product) => {
         if (alreadyAdded(all, platform, product.id)) {
@@ -72,7 +59,6 @@ export default function PopularScreen() {
             await createPopular({platform, productId: product.id});
             invalidate(keys.popular);
             setQuery('');
-            setFound([]);
             toast({tone: 'positive', title: 'Добавлено в популярное'});
         } catch (error) {
             toastFail(error.message || 'Не получилось добавить', error.hint || '');
@@ -217,11 +203,14 @@ export default function PopularScreen() {
             <Panel title="Добавить товар" scroll>
                 <Input
                     value={query}
-                    placeholder="Название товара, от двух знаков"
+                    placeholder={SEARCH_HINT}
                     onChange={(event) => setQuery(event.target.value)}
                 />
 
-                {found.length === 0 && query.trim().length >= 2 ? (
+                <Select options={CONSOLE_FILTERS} value={consoleType} onChange={(event) => setConsoleType(event.target.value)} aria-label="Платформа товара"/>
+                {searchLoading ? <Note>Поиск…</Note> : null}
+                {searchError ? <Note tone="warning">{searchError}</Note> : null}
+                {!searchError && !searchLoading && found.length === 0 && query.trim().length >= 2 ? (
                     <Note tone="neutral">Ничего не нашлось</Note>
                 ) : null}
 
@@ -245,7 +234,7 @@ export default function PopularScreen() {
                                 <span className={style.foundBody}>
                                     <span className={style.foundName}>{product.name}</span>
                                     <span className={style.foundMeta}>
-                                        №{product.id}
+                                        №{product.id}{product.platform ? ` · ${product.platform}` : ''}
                                         {added ? ' · уже добавлен' : ''}
                                         {!added && !product.onSale ? ' · снят с продажи' : ''}
                                     </span>

@@ -19,6 +19,7 @@ import {useMutation} from '../../platform/useMutation';
 import {keys} from '../../platform/resources';
 import {askConfirm} from '../../platform/notify';
 import {deleteCard, fetchProduct, updateCard} from './api';
+import {parseReleaseDate} from '../../../Product/productView';
 import style from './ProductInspector.module.scss';
 
 const TABS = [
@@ -31,7 +32,7 @@ const TABS = [
 
 const EDITABLE = [
     'name', 'type', 'typeLabel', 'platform', 'regionActivate', 'genre', 'language', 'description',
-    'price', 'oldPrice', 'endDatePromotion',
+    'price', 'oldPrice', 'endDatePromotion', 'releaseDate',
     'image', 'logoUrl', 'backgroundUrl', 'fourToThreeBannerUrl', 'portraitBannerUrl', 'videoUrl',
     'publisherName', 'numberPlayers', 'choiceRow', 'choiceColumn',
     'onSale', 'isHidden',
@@ -46,7 +47,8 @@ const toDraft = (card) => {
 
     EDITABLE.forEach((field) => {
         const raw = card?.[field];
-        if (typeof raw === 'boolean') draft[field] = raw;
+        if (field === 'releaseDate') draft[field] = parseReleaseDate(raw)?.toISOString().slice(0, 10) || '';
+        else if (typeof raw === 'boolean') draft[field] = raw;
         else draft[field] = raw === null || raw === undefined ? '' : String(raw);
     });
 
@@ -132,6 +134,11 @@ export default function ProductInspector({id, active = true, onClose, onMeta = n
 
         EDITABLE.forEach((field) => {
             if (draft[field] === base[field]) return;
+
+            if (field === 'releaseDate') {
+                patch[field] = draft[field] ? parseReleaseDate(draft[field])?.toISOString() || null : null;
+                return;
+            }
 
             if (NUMERIC.has(field)) {
                 const parsed = Number(String(draft[field]).replace(',', '.'));
@@ -243,6 +250,9 @@ export default function ProductInspector({id, active = true, onClose, onMeta = n
                                 <Input value={draft.language} onChange={(event) => set('language', event.target.value)}/>
                             </Field>
                         </div>
+                        <Field label="Дата релиза">
+                            <Input type="date" min="1980-01-01" max="2099-12-31" value={draft.releaseDate} onChange={(event) => set('releaseDate', event.target.value)}/>
+                        </Field>
                         <Field label="Описание">
                             <Textarea rows={6} value={draft.description} onChange={(event) => set('description', event.target.value)}/>
                         </Field>

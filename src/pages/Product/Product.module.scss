@@ -333,6 +333,9 @@
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: u(5);
   padding: u(6) u(12);
   border-radius: u(20);
   background: var(--surface-2);
@@ -340,6 +343,8 @@
   font-size: u(12);
   color: var(--text-secondary);
 }
+
+.chipConsoleIcon { width: u(14); height: u(14); object-fit: contain; flex: none; }
 
 .chipToggle {
   display: inline-flex;

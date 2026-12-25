@@ -15,6 +15,7 @@ import {
 import StarRating from '../../../pages/Product/StarRating';
 import EmptyState from '../../../shared/ui/EmptyState/EmptyState';
 import {usePlatform} from '../../../shared/hooks/usePlatform';
+import {consoleIcon} from '../../../shared/lib/region';
 import {createProductOrigin} from '../../../shared/lib/productOrigin';
 import {useSessionStore, selectUserId} from '../../../store/useSessionStore';
 import {useTurkeyCodesMode} from '../../../shared/hooks/useTurkeyCodesMode';
@@ -279,7 +280,10 @@ export default function DesktopProduct() {
                             <div className={style.meta}>
                                 {platforms.length ? (
                                     <span className={style.platforms}>
-                                        {platforms.map((item) => <span key={item} className={style.platform}>{item}</span>)}
+                                        {platforms.map((item) => {
+                                            const icon = consoleIcon(item);
+                                            return <span key={item} className={style.platform}>{icon ? <img className={style.platformIcon} src={icon} alt="" aria-hidden="true"/> : null}{item}</span>;
+                                        })}
                                     </span>
                                 ) : null}
                                 {origin && !regions ? (

@@ -40,3 +40,12 @@ export const regionIcon = (page, startPage) => {
     if (file) return iconUrl(file);
     return startPage?.icon || page?.barIcon || null;
 };
+
+// Те же иконки, что в центральном переключателе мобильного бара.
+// Не подставляем логотип консоли в островки совместимости с ПК/другие характеристики.
+export const consoleIcon = (platform) => {
+    const value = String(platform || '').trim();
+    if (/^(?:PS\s*[345]|PlayStation(?:\s*[345])?)(?:\s*(?:и|&|\/|\+)\s*(?:PS\s*)?[345])?$/i.test(value)) return regionIcon({type: 'ps'});
+    if (/^(?:Xbox(?:\s+(?:One(?:\s+[XS])?|Series(?:\s+[XS](?:[|/][XS])?)?|360))?|One|Series(?:\s+[XS](?:[|/][XS])?)?)$/i.test(value)) return regionIcon({type: 'xbox'});
+    return null;
+};

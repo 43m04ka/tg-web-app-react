@@ -1,10 +1,11 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
 import {hapticImpact} from '../../shared/lib/haptic';
+import {consoleIcon} from '../../shared/lib/region';
 import style from './Product.module.scss';
 
 const VISIBLE_LIMIT = 3;
 
-export default function ProductChips({chips}) {
+export default function ProductChips({chips, platformCount = 0}) {
     const [isOpen, setIsOpen] = useState(false);
     const [height, setHeight] = useState(null);
 
@@ -33,6 +34,7 @@ export default function ProductChips({chips}) {
             <div className={style.chips} ref={innerRef}>
                 {visible.map((chip, index) => {
                     const isRevealed = isOpen && index >= VISIBLE_LIMIT;
+                    const icon = index < platformCount ? consoleIcon(chip) : null;
 
                     return (
                         <span
@@ -42,6 +44,7 @@ export default function ProductChips({chips}) {
                                 ? {animationDelay: `${Math.min(index - VISIBLE_LIMIT, 8) * 32}ms`}
                                 : undefined}
                         >
+                            {icon ? <img className={style.chipConsoleIcon} src={icon} alt="" aria-hidden="true"/> : null}
                             {chip}
                         </span>
                     );

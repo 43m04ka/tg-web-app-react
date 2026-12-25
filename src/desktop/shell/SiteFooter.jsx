@@ -23,6 +23,7 @@ export default function SiteFooter({mobile = false}) {
     const textPages = useTextPageLinks();
     const telegram = SOCIALS.find((item) => item.label === 'Telegram');
 
+    const marketplace = groups.flatMap((group) => footerItems(group.items)).find((item) => item.key === 'activate');
     const legalLinks = useMemo(() => footerLinks(textPages), [textPages]);
 
     const openPage = useCallback((event, link) => {
@@ -67,7 +68,7 @@ export default function SiteFooter({mobile = false}) {
                         {groups.map((group) => (
                             <div key={group.key} className={style.column}>
                                 <span className={style.heading}>{group.title}</span>
-                                {footerItems(group.items).map((item) => (
+                                {footerItems(group.items).filter((item) => item.key !== 'activate').map((item) => (
                                     <a
                                         key={item.key}
                                         className={style.link}
@@ -82,6 +83,12 @@ export default function SiteFooter({mobile = false}) {
                                 ))}
                             </div>
                         ))}
+                        {marketplace ? (
+                            <a className={`${style.link} ${style.marketplaceLink}`} href={menuTarget(marketplace)}
+                               onClick={(event) => { event.preventDefault(); select(marketplace); }}>
+                                {marketplace.label}
+                            </a>
+                        ) : null}
                     </nav>
                     {telegram ? <div className={style.channel}>
                         <span className={style.heading}>Мы в Telegram</span>

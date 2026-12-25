@@ -58,4 +58,8 @@ export const updatePopular = (id, updateData) => httpPost('/updatePopular', {id,
 
 export const deletePopular = (id) => httpPost('/deletePopular', {id});
 
-export const searchProducts = (search) => httpGet('/products', {query: {search, pageSize: 20}});
+export const searchProducts = async (search, consoleType, signal) => {
+    const payload = await httpGet('/searchForName', {query: {searchString: search, console: consoleType}, signal});
+    if (!Array.isArray(payload?.result)) throw new Error('Сервер вернул неверный формат поиска');
+    return payload.result;
+};

@@ -30,7 +30,7 @@ function GridCard({product, index, animate, regionOf, showRelease, preorderCatal
     const region = regionOf?.(product);
     const term = subscriptionTerm(product);
     const release = showRelease ? releaseInfo(product, preorderCatalog) : null;
-    const preOrder = release?.isPreOrder ? release.label : null;
+    const preOrder = release?.date && (release.isPreOrder || preorderCatalog) ? release.label : null;
     const isAnimated = animate && index < STAGGER_LIMIT;
 
     return (

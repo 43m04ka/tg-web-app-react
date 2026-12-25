@@ -235,6 +235,9 @@
 }
 
 .platform {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   border: 1.5px solid oklch(1 0 0 / 0.28);
@@ -243,6 +246,8 @@
   letter-spacing: 1.2px;
   line-height: 1.2;
 }
+
+.platformIcon { width: 15px; height: 15px; object-fit: contain; flex: none; }
 
 .origin {
   display: inline-flex;

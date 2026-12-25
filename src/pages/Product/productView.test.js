@@ -30,7 +30,8 @@ test('дата релиза не скрывается после выхода, �
     expect(parseReleaseDate('26.05.2027').toISOString()).toBe('2027-05-26T00:00:00.000Z');
     expect(parseReleaseDate('31.02.2027')).toBeNull();
     expect(buildSpecs({releaseDate: '2022-06-16'})).toContainEqual({label: 'Дата выхода', value: '16.06.2022'});
-    expect(releaseInfo({}, true)).toEqual({date: null, isPreOrder: true, label: 'Дата уточняется'});
+    expect(releaseInfo({}, true)).toEqual({date: null, isPreOrder: true, label: null});
+    expect(buildSpecs({}, true)).not.toContainEqual(expect.objectContaining({label: 'Дата выхода'}));
     expect(preorderOfProduct({catalogId: 7}, [{id: 7, path: 'pre_orders'}], [])).toBe(true);
     expect(releaseInfo({})).toEqual({date: null, isPreOrder: false, label: null});
 });

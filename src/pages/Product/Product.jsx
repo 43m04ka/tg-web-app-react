@@ -350,7 +350,7 @@ export default function Product() {
                     <StarRating rating={product.starRating}/>
                 </section>
 
-                <ProductChips chips={chips}/>
+                <ProductChips chips={chips} platformCount={String(product.platform || '').split(',').filter((item) => item.trim()).length}/>
 
                 {showFulfillment ? (
                     <ProductFulfillment

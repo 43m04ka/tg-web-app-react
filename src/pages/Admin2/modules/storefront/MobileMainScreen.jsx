@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 import {
     Badge,
     Button,
@@ -25,7 +25,6 @@ import {
     fetchPages,
     fetchPopular,
     fetchStartPages,
-    searchProducts,
     updatePopular,
     updateStartItem
 } from './api';
@@ -40,8 +39,9 @@ import {
 import StartPageInspector from './StartPageInspector';
 import StartPreview from './StartPreview';
 import style from './StorefrontScreen.module.scss';
+import usePopularSearch, {CONSOLE_FILTERS} from './usePopularSearch';
 
-const SEARCH_DELAY = 350;
+const SEARCH_HINT = 'Название, ID товара или ID магазина (от двух знаков)';
 
 function StartPanel({start, rows, pageList, onEdit}) {
     const [isBusy, setBusy] = useState(false);
@@ -126,23 +126,9 @@ function StartPanel({start, rows, pageList, onEdit}) {
 
 function PopularPanel({platform, popular, all, rows}) {
     const [query, setQuery] = useState('');
-    const [found, setFound] = useState([]);
+    const [consoleType, setConsoleType] = useState('');
+    const {found, loading: searchLoading, error: searchError} = usePopularSearch(query, consoleType);
     const [busy, setBusy] = useState(false);
-
-    useEffect(() => {
-        if (query.trim().length < 2) {
-            setFound([]);
-            return undefined;
-        }
-
-        const timerId = setTimeout(() => {
-            searchProducts(query.trim())
-                .then((payload) => setFound(payload?.items || payload?.result || []))
-                .catch(() => setFound([]));
-        }, SEARCH_DELAY);
-
-        return () => clearTimeout(timerId);
-    }, [query]);
 
     const add = useCallback(async (product) => {
         if (alreadyAdded(all, platform, product.id)) {
@@ -156,7 +142,6 @@ function PopularPanel({platform, popular, all, rows}) {
             await createPopular({platform, productId: product.id});
             invalidate(keys.popular);
             setQuery('');
-            setFound([]);
             toast({tone: 'positive', title: 'Добавлено в популярное'});
         } catch (error) {
             toastFail(error.message || 'Не получилось добавить', error.hint || '');
@@ -214,11 +199,14 @@ function PopularPanel({platform, popular, all, rows}) {
         >
             <Input
                 value={query}
-                placeholder="Добавить товар: название, от двух знаков"
+                placeholder={SEARCH_HINT}
                 onChange={(event) => setQuery(event.target.value)}
             />
 
-            {found.length === 0 && query.trim().length >= 2 ? (
+            <Select options={CONSOLE_FILTERS} value={consoleType} onChange={(event) => setConsoleType(event.target.value)} aria-label="Платформа товара"/>
+            {searchLoading ? <Note>Поиск…</Note> : null}
+            {searchError ? <Note tone="warning">{searchError}</Note> : null}
+            {!searchError && !searchLoading && found.length === 0 && query.trim().length >= 2 ? (
                 <Note tone="neutral">Ничего не нашлось</Note>
             ) : null}
 
@@ -243,7 +231,7 @@ function PopularPanel({platform, popular, all, rows}) {
                                 <span className={style.foundBody}>
                                     <span className={style.foundName}>{product.name}</span>
                                     <span className={style.foundMeta}>
-                                        №{product.id}
+                                        №{product.id}{product.platform ? ` · ${product.platform}` : ''}
                                         {added ? ' · уже добавлен' : ''}
                                         {!added && !product.onSale ? ' · снят с продажи' : ''}
                                     </span>
